@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'node:path';
+import { adminPlugin } from './admin/plugin.js';
 
 // Relative base so the build works on any host, including GitHub Pages sub-paths.
 const tunnels = ['.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.dev'];
@@ -16,6 +17,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     base: './',
+    plugins: [adminPlugin()], // /admin, dev server only (never built or deployed)
     build: {
       chunkSizeWarningLimit: 1000,
       rollupOptions: {

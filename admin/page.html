@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="admin-token" content="__TOKEN__" />
+    <title>Portfolio admin (local)</title>
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Portfolio admin</h1>
+        <p>Local only. Saves to <code>.env</code>; the live site changes after <code>npm run deploy</code>.</p>
+      </div>
+      <div class="actions">
+        <a href="/" target="_blank" rel="noopener">View site ↗</a>
+        <button id="save" class="primary" disabled>Save</button>
+      </div>
+    </header>
+    <p id="status" role="status" aria-live="polite"></p>
+    <nav>
+      <button data-tab="projects" aria-pressed="true">Projects</button>
+      <button data-tab="content" aria-pressed="false">All other content</button>
+    </nav>
+    <main>
+      <section id="projects">
+        <div id="project-list"></div>
+        <button id="add">+ Add project</button>
+      </section>
+      <section id="content" hidden></section>
+    </main>
+    <script type="module" src="/admin/admin.js"></script>
+  </body>
+</html>

@@ -63,6 +63,18 @@ npm run build    # production build in dist/
 npm run preview  # serve the build
 ```
 
+## Admin page (local only)
+
+```bash
+npm run dev      # then open http://localhost:5173/admin
+```
+
+Add, edit, reorder or delete projects, and edit any other `.env` value. Saving writes `.env` and keeps the previous
+version in `.env.backup`. Run `npm run deploy` afterwards to publish.
+
+The page exists only inside the dev server: it is not part of the build, and it refuses requests that don't come
+directly from your own computer (including ones through ngrok). `npm test` checks the `.env` editing and those guards.
+
 ## Deploy
 
 The build bakes the `.env` values and the files in `public/` into `dist/`. Those files are not in the repo,
