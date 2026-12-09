@@ -706,3 +706,28 @@ main { max-width: calc(var(--max) + 48px); margin: 0 auto; padding: 0 24px; }
   .tour-target, .tour-dot { animation: none; }
   .tour-target { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
 }
+
+/* ── project case study (show / hide) ── */
+.case summary {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 16px; cursor: pointer; list-style: none;
+  font: 600 14px var(--mono); color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border-strong); border-radius: 10px;
+}
+.case summary::-webkit-details-marker { display: none; }
+.case summary:hover { border-color: var(--accent); color: var(--accent); }
+.case:not([open]) .when-open, .case[open] .when-closed { display: none; }
+.case-icon { width: 17px; height: 17px; flex: none; }
+.case h4 { display: flex; align-items: center; gap: 8px; margin: 26px 0 8px; font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.case ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+.case li { margin-bottom: 8px; }
+/* an open case study takes the full row and stops tilting, so it is easy to read */
+.project:has(.case[open]) { grid-column: 1 / -1; }
+.project:has(.case[open]) .project-inner { transform: none !important; }
+:root[data-theme='root'] .case summary { border-radius: 0; }
+.case-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 860px) { .case-shots { grid-template-columns: 1fr; } }
+.case-shots figure { margin: 0; }
+.case-shots figure:only-child { grid-column: 1 / -1; }
+.case-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); }
+.case-shots figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.world-more { margin: 18px 0 0; text-align: center; }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mr. Robot World | %VITE_NAME%</title>
+    <meta name="description" content="A walkable 3D hacker hideout: a Mr. Robot fan tribute by %VITE_NAME%, seen from the defender's side." />
+    <link rel="canonical" href="%VITE_SITE_URL%/robot" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%VITE_SITE_URL%/robot" />
+    <meta property="og:title" content="Mr. Robot World | %VITE_NAME%" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta name="theme-color" content="#050505" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D hacker hideout. Walk with W A S D or the buttons, drag to look around."></canvas>
+
+    <header>
+      <a href="./">← Portfolio</a>
+    </header>
+
+    <canvas id="map" width="210" height="200" aria-label="Floor plan of the house"></canvas>
+    <p id="room-name" role="status"></p>
+    <button type="button" id="tour" aria-pressed="false">🤝 Take the tour</button>
+    <button type="button" id="next" hidden>Next ›</button>
+    <div id="fade" aria-hidden="true"></div>
+    <button type="button" id="action" hidden></button>
+    <section id="nova" aria-label="NOVA, the apartment guide">
+      <div class="nova-head">
+        <strong>● NOVA</strong><span>apartment guide</span>
+        <button type="button" id="nova-voice" aria-pressed="false">🔇 voice off</button>
+        <button type="button" id="nova-toggle" aria-expanded="true" aria-label="Show or hide NOVA">–</button>
+      </div>
+      <p id="nova-line" role="status"></p>
+      <div id="nova-asks"></div>
+      <p class="nova-credit">voice: Jenny (Dioco)</p>
+    </section>
+    <div id="zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
+
+    <nav id="views" aria-label="Places in the house"></nav>
+
+    <aside id="panel" hidden>
+      <button type="button" id="panel-close" aria-label="Close">✕</button>
+      <p class="kicker" id="panel-kicker"></p>
+      <h1 id="panel-title"></h1>
+      <div id="panel-body"></div>
+    </aside>
+
+    <div id="walk" aria-label="Walk">
+      <button type="button" data-walk="forward" aria-label="Walk forward">▲</button>
+      <button type="button" data-walk="turnLeft" aria-label="Turn left">◀</button>
+      <button type="button" data-walk="turnRight" aria-label="Turn right">▶</button>
+      <button type="button" data-walk="back" aria-label="Walk back">▼</button>
+    </div>
+
+    <p id="hint">W A S D walk · Shift run · E sit or sleep · F wave · drag to look · or let NOVA take the tour</p>
+    <p id="credit">Fan tribute to Mr. Robot. Not affiliated with the show or its makers.</p>
+    <noscript><p class="fallback">This 3D page needs JavaScript. <a href="./">Open the portfolio</a>.</p></noscript>
+
+    <script type="module" src="/src/robot/main.js"></script>
+  </body>
+</html>

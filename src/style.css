@@ -498,3 +498,16 @@ body.playing #hint.fade { opacity: 0; }
 :root[data-theme='root'] .brand strong { text-shadow: 0 0 12px #1f8bff; }
 :root[data-theme='root'] #panel::before { background: linear-gradient(90deg, #1f8bff, #ffffff); }
 :root[data-theme='root'] .glitch::after { color: #ffffff; }
+
+/* ── project case study (show / hide) ── */
+.case summary { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 13px; color: var(--cyan); }
+.case summary::-webkit-details-marker { display: none; }
+.case:not([open]) .when-open, .case[open] .when-closed { display: none; }
+.case-icon { width: 16px; height: 16px; flex: none; }
+.case h4 { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin: 18px 0 8px; color: var(--cyan); }
+.case ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+.case li { margin-bottom: 6px; }
+.case-shots { display: grid; gap: 12px; margin-top: 12px; }
+.case-shots figure { margin: 0; }
+.case-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.case-shots figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
+    "admin:reset": "node scripts/reset-admin.mjs",
     "deploy": "vite build && npx wrangler deploy"
   },
   "dependencies": {

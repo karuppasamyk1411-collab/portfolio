@@ -24,6 +24,7 @@ export default defineConfig(({ command, mode }) => {
         input: {
           main: resolve(__dirname, 'index.html'), // professional portfolio
           world: resolve(__dirname, 'world.html'), // interactive 3D driving world
+          robot: resolve(__dirname, 'robot.html'), // Mr. Robot fan world: walk around the hideout
         },
       },
     },

@@ -1,4 +1,4 @@
-import { profile, about, highlights, skills, experience, education, certifications, projects, ctf, contactMessage, tryhackme } from './data.js';
+import { profile, about, highlights, skills, experience, education, certifications, projects, ctf, contactMessage, tryhackme, caseStudyHtml } from './data.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -32,6 +32,8 @@ export function sectionContent(id) {
       kicker: `project_${id.split('-')[1].padStart(2, '0')} // ${p.tagline}`,
       title: p.title,
       html: `<p>${p.description}</p>${chips(p.tags, p.color)}${
+        caseStudyHtml(p.details)
+      }${
         p.links?.length ? `<div class="btn-row">${p.links.map((l) => `<a class="btn primary" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')}</div>` : ''
       }`,
     };

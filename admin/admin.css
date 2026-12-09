@@ -21,3 +21,16 @@ label > span { display: block; margin-bottom: 4px; color: var(--muted); font-siz
 input, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; resize: vertical; }
 input[type='color'] { width: 64px; height: 34px; padding: 2px; }
 #content textarea { font: 13px/1.5 ui-monospace, Consolas, monospace; }
+.visibility { display: inline-flex; align-items: center; gap: 6px; }
+
+/* sign-in page */
+body.login { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
+body.login main { width: min(440px, 100%); padding: 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+body.login h1 { margin: 0 0 6px; }
+body.login p { margin: 8px 0; }
+body.login .muted { color: var(--muted); font-size: 13px; }
+body.login code { padding: 2px 6px; border-radius: 4px; background: var(--bg); }
+body.login .key code { font-size: 17px; letter-spacing: 0.06em; word-break: break-all; }
+body.login #status { min-height: 22px; }
+body.login #status.info { color: var(--muted); }
+body.login .primary { width: 100%; padding: 10px; }

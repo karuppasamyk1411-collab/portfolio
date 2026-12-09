@@ -1,5 +1,5 @@
 import './style.css';
-import { profile, about, highlights, skills, experience, education, certifications, projects, ctf, contactMessage, tryhackme, soc, text } from '../data.js';
+import { profile, about, highlights, skills, experience, education, certifications, projects, ctf, contactMessage, tryhackme, soc, text, caseStudyHtml } from '../data.js';
 
 // headings & blurbs tagged with data-text="KEY" come from VITE_TEXT_<KEY> in .env
 document.querySelectorAll('[data-text]').forEach((el) => {
@@ -239,6 +239,7 @@ $('#project-grid').innerHTML = projects
         ${p.metric ? `<p class="metric">${esc(p.metric)}</p>` : ''}
         <p class="project-desc">${esc(p.description)}</p>
         <div class="tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        ${caseStudyHtml(p.details)}
         ${
           p.links?.length
             ? `<div class="project-links">${p.links.map((l) => `<a href="${l.url}"${ext(l.url)}>${esc(l.label)} ↗</a>`).join('')}</div>`

@@ -1,0 +1,154 @@
+:root { --red: #ff2b3d; --text: #ececec; --muted: #9a9a9a; --mono: 'JetBrains Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050505; color: var(--text); font: 15px/1.55 var(--mono); }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#scene:active { cursor: grabbing; }
+
+header, #views, #walk { position: fixed; z-index: 2; display: flex; gap: 8px; }
+header { top: 14px; left: 14px; }
+a, button { font: 600 13px var(--mono); color: var(--text); }
+header a, #views button, #walk button, #panel-close {
+  background: rgba(8, 8, 8, 0.82); border: 1px solid rgba(255, 255, 255, 0.2); padding: 9px 14px; text-decoration: none; cursor: pointer;
+}
+header a:hover, #views button:hover, #walk button:hover, #panel-close:hover { border-color: var(--red); }
+#views { left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 24px); overflow-x: auto; white-space: nowrap; }
+#views button[aria-pressed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+#walk { right: 14px; bottom: 72px; display: grid; grid-template-columns: repeat(3, 46px); grid-template-areas: '. up .' 'left down right'; gap: 6px; }
+[data-walk='forward'] { grid-area: up; }
+[data-walk='turnLeft'] { grid-area: left; }
+[data-walk='turnRight'] { grid-area: right; }
+[data-walk='back'] { grid-area: down; }
+#walk button { width: 46px; height: 46px; padding: 0; touch-action: none; user-select: none; }
+
+#panel {
+  position: fixed; z-index: 3; top: 62px; right: 14px; width: min(360px, calc(100% - 28px)); max-height: calc(100% - 190px); overflow-y: auto;
+  padding: 20px 20px 14px; background: rgba(6, 6, 6, 0.92); border: 1px solid rgba(255, 43, 61, 0.55);
+}
+#panel[hidden] { display: none; }
+#panel-close { position: absolute; top: 10px; right: 10px; padding: 3px 9px; }
+#panel h1 { margin: 4px 36px 10px 0; font: 700 22px 'Space Grotesk', sans-serif; }
+#panel p { margin: 0 0 12px; }
+#panel ul { margin: 0 0 12px; padding-left: 18px; }
+#panel li { margin-bottom: 8px; }
+#panel li span { display: block; color: var(--muted); font-size: 13px; }
+#panel a { display: inline-block; border: 1px solid var(--red); padding: 8px 14px; text-decoration: none; }
+.kicker { color: var(--red); font-size: 12px; }
+
+#hint, #credit { position: fixed; z-index: 1; margin: 0; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 12px; text-align: center; pointer-events: none; width: max-content; max-width: calc(100% - 24px); }
+#hint { top: 66px; transition: opacity 0.8s; }
+#hint.fade { opacity: 0; }
+#credit { bottom: 62px; font-size: 11px; text-shadow: 0 0 6px #000; }
+.fallback { position: fixed; z-index: 4; inset: 40% 20px auto; text-align: center; }
+.fallback a { color: var(--red); }
+
+@media (max-width: 720px) {
+  #panel { top: auto; bottom: 108px; right: 10px; max-height: 45%; }
+  #views { justify-content: flex-start; }
+  #hint { display: none; }
+}
+
+/* portfolio content inside the panel (same markup the planet uses) */
+#panel h4 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); }
+#panel img { max-width: 100%; height: auto; }
+.muted { color: var(--muted); }
+.holo-card { max-width: 150px; margin: 0 auto 14px; }
+.holo-glare, .holo-scan, .holo-tag { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.chip { font-size: 12px; padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.stats div { border: 1px solid rgba(255, 255, 255, 0.14); padding: 8px; }
+.stats b { display: block; color: var(--red); }
+.stats span { font-size: 12px; color: var(--muted); }
+#panel .certs, #panel .timeline, #panel .links { list-style: none; padding: 0; }
+#panel .certs li, #panel .timeline li { border-left: 2px solid var(--red); padding-left: 10px; margin-bottom: 12px; }
+.certs .cg { color: var(--red); text-transform: uppercase; font-size: 11px !important; }
+.certs em { display: block; font-style: normal; color: var(--muted); }
+.tl-period, .tl-org { color: var(--muted); font-size: 12px; }
+.tl-role { font-weight: 700; }
+#panel .links a { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.case summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--red); margin-bottom: 10px; }
+.case:not([open]) .when-open, .case[open] .when-closed { display: none; }
+.case-icon { width: 16px; height: 16px; flex: none; }
+.case h4 { display: flex; align-items: center; gap: 8px; }
+.case-shots { display: grid; gap: 10px; }
+.case-shots figure { margin: 0; }
+.case-shots img { display: block; width: 100%; }
+.case-shots figcaption { font-size: 12px; color: var(--muted); }
+#panel .case-shots a { border: 0; padding: 0; }
+
+/* floor plan, room name, and keep the walk pad clear of the panel */
+#map { position: fixed; z-index: 2; left: 14px; top: 62px; width: 168px; height: 160px; background: rgba(6, 6, 6, 0.75); border: 1px solid rgba(255, 255, 255, 0.18); }
+#room-name { position: fixed; z-index: 2; left: 50%; top: 20%; transform: translateX(-50%); margin: 0; padding: 6px 18px; font: 700 20px 'Space Grotesk', sans-serif; background: rgba(0, 0, 0, 0.7); border-bottom: 2px solid var(--red); opacity: 0; transition: opacity 0.4s; pointer-events: none; white-space: nowrap; }
+#room-name.show { opacity: 1; }
+#panel { max-height: calc(100% - 260px); }
+#walk { z-index: 4; }
+@media (max-width: 720px) {
+  #map { width: 105px; height: 100px; top: 56px; left: 8px; }
+  #panel { max-height: 38%; bottom: 176px; }
+}
+
+/* film look: dark corners and fine scanlines over the 3D view, under the controls */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.72) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+@media (max-width: 720px) { #credit { display: none; } }
+
+/* sit / sleep button and the sleeping look */
+#action { position: fixed; z-index: 4; left: 50%; bottom: 92px; transform: translateX(-50%); padding: 12px 26px; cursor: pointer; font-size: 15px; background: var(--red); border: 0; color: #fff; box-shadow: 0 0 24px rgba(255, 43, 61, 0.55); }
+#action[hidden] { display: none; }
+#zzz { position: fixed; z-index: 1; left: 56%; top: 36%; display: none; gap: 8px; align-items: flex-end; font: 700 26px 'Space Grotesk', sans-serif; color: #bfe9ff; text-shadow: 0 0 14px #00e5ff; pointer-events: none; }
+.asleep #zzz { display: flex; }
+#zzz span { animation: drift 2.8s ease-in-out infinite; }
+#zzz span:nth-child(2) { font-size: 34px; animation-delay: 0.4s; }
+#zzz span:nth-child(3) { font-size: 46px; animation-delay: 0.8s; }
+@keyframes drift { 0%, 100% { transform: translateY(0); opacity: 0.2; } 50% { transform: translateY(-26px); opacity: 1; } }
+body::before { content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #06031a; opacity: 0; transition: opacity 1.6s; }
+body.asleep::before { opacity: 0.42; }
+@media (prefers-reduced-motion: reduce) { #zzz span { animation: none; } }
+@media (max-width: 720px) { #action { bottom: 76px; left: 14px; transform: none; } }
+
+/* NOVA's speech box */
+#nova { position: fixed; z-index: 3; left: 14px; bottom: 92px; width: 300px; padding: 10px 12px; background: rgba(8, 14, 22, 0.88); border: 1px solid rgba(127, 233, 255, 0.45); box-shadow: 0 0 22px rgba(127, 233, 255, 0.14); }
+.nova-head { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.nova-head strong { color: #7fe9ff; font-size: 13px; letter-spacing: 0.12em; }
+.nova-head button { background: none; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 11px; padding: 2px 7px; cursor: pointer; }
+#nova-voice { margin-left: auto; }
+#nova-line { margin: 8px 0; min-height: 40px; font-size: 13px; line-height: 1.5; color: #e6fbff; }
+#nova-asks { display: flex; flex-wrap: wrap; gap: 5px; }
+#nova-asks button { font-size: 11px; padding: 4px 8px; cursor: pointer; background: rgba(127, 233, 255, 0.08); border: 1px solid rgba(127, 233, 255, 0.3); }
+#nova-asks button:hover { background: rgba(127, 233, 255, 0.22); }
+#nova.closed { width: auto; }
+#nova.closed #nova-line, #nova.closed #nova-asks, #nova.closed span, #nova.closed #nova-voice { display: none; }
+#views { max-width: calc(100% - 24px); }
+/* quick fade when riding the lift */
+#fade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: 0; }
+.riding #fade { animation: lift 0.9s ease-out; }
+@keyframes lift { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 720px) { #nova { left: 8px; bottom: auto; top: 164px; width: min(240px, calc(100% - 16px)); } }
+.nova-head span, .nova-head button { white-space: nowrap; }
+@media (min-width: 721px) { #nova { width: 336px; } }
+/* this world uses the cartoon you, not your photo */
+.holo-card { display: none; }
+#nova .nova-credit { margin: 6px 0 0; font-size: 10px; color: var(--muted); text-align: right; }
+#nova.closed .nova-credit { display: none; }
+/* guided tour button */
+#tour { position: fixed; z-index: 4; left: 50%; top: 14px; transform: translateX(-50%); padding: 10px 20px; cursor: pointer; white-space: nowrap; font-size: 14px; background: rgba(8, 20, 28, 0.9); border: 1px solid #7fe9ff; color: #e6fbff; box-shadow: 0 0 18px rgba(127, 233, 255, 0.35); }
+#tour[aria-pressed='true'] { background: #0f3b4a; }
+#hint { top: 66px; }
+@media (max-width: 720px) { #tour { left: auto; right: 10px; transform: none; top: 12px; } }
+/* nothing overlaps: sit / sleep / lift button beside the walk pad, and the bar wraps in narrow windows */
+#action { left: auto; right: 190px; transform: none; }
+@media (min-width: 721px) and (max-width: 1180px) {
+  #views { flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); white-space: normal; overflow: visible; }
+  #nova, #walk, #action { bottom: 112px; }
+  #credit { bottom: 96px; }
+  #panel { max-height: calc(100% - 290px); }
+}
+@media (max-width: 720px) { #action { left: 14px; right: auto; } }
+/* long explanations scroll inside NOVA's box */
+#nova-line { max-height: 118px; overflow-y: auto; }
+#next { position: fixed; z-index: 4; left: calc(50% + 104px); top: 14px; padding: 10px 14px; cursor: pointer; background: rgba(8, 20, 28, 0.9); border: 1px solid rgba(127, 233, 255, 0.5); }
+#next[hidden] { display: none; }
+@media (max-width: 720px) { #next { left: auto; right: 10px; top: 58px; } #nova-line { max-height: 90px; } }

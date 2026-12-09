@@ -1,104 +1,165 @@
 # Cyber Planet Portfolio
 
-An interactive portfolio built with Three.js and Vite. It has two pages:
+An interactive portfolio built with Three.js and Vite. Live: <https://karuppasec.co.uk>
 
-- **`index.html`**: a professional portfolio page with a 3D SOC desk, CRT screens and live-looking security logs.
-- **`world.html`**: an interactive 3D world. Drive a neon rover around a tiny cyber planet; each landmark opens a section of the CV.
-
-Live: <https://karuppasec.co.uk>
-
-| Landmark | Section |
+| Page | What it is |
 | --- | --- |
-| Start ring + hologram name | Welcome |
-| Command center (terminal screen) | About |
-| Floating crystals around a core | Skills |
-| SOC radar station | Experience & Education |
-| Shield vault with orbiting badges | Certifications |
-| Holographic billboards | Projects |
-| Comms tower | Contact |
-| Flag at the south pole | Easter egg (CTF) |
+| `index.html` | The portfolio: a 3D SOC desk, CRT screens, live-looking security logs, project case studies |
+| `world.html` | A tiny cyber planet you drive around in a neon rover; each landmark opens part of the CV |
+| `robot.html` | A Mr. Robot fan world: walk a cartoon character through a high-rise apartment in a rainy night city |
+| `/admin` | A content editor that exists only on your own computer (see below) |
 
-## ⚠️ Not included in this repo
+## 1. Quick start
 
-Some personal files are deliberately **left out** (they are listed in `.gitignore`), so a fresh clone
-won't look like the live site until you add your own:
-
-| Missing file | What it is | What you need to do |
-| --- | --- | --- |
-| `.env` | All the site content: name, role, about text, experience, projects, skills, contact links… | Copy `.env.example` to `.env` and fill in your own details. |
-| `public/me.jpg` | Profile photo (shown on the portfolio page and as a hologram in the 3D world) | Add your own photo at `public/me.jpg`, or point `VITE_PHOTO` at another file in `public/`. Leave `VITE_PHOTO` empty to hide the photo. |
-| `public/og.jpg` | Link-preview image (Open Graph / Twitter card, 1200×630) | Add your own 1200×630 image at `public/og.jpg`, e.g. a screenshot of your finished site. |
-
-## Make it yours
+You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
-git clone <this repo>
-cd portfolio
 npm install
-cp .env.example .env        # Windows: copy .env.example .env
-# edit .env and add public/me.jpg + public/og.jpg (see table above)
 npm run dev
 ```
 
-Notes on `.env` (also written at the top of `.env.example`):
+Then open <http://localhost:5173>. On a fresh clone, add your content first (next section).
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local server with live reload |
+| `npm test` | Checks the admin page's file editing and access rules |
+| `npm run build` | Builds the website into `dist/` |
+| `npm run preview` | Serves the built website |
+| `npm run deploy` | Builds and publishes to Cloudflare |
+
+## 2. Add your content
+
+Some personal files are deliberately **left out of git** (see `.gitignore`):
+
+| File | What it is | What to do |
+| --- | --- | --- |
+| `.env` | All the text: name, role, about, experience, projects, skills, contact links | Copy `.env.example` to `.env` and fill it in |
+| `public/me.jpg` | Profile photo (portfolio page and planet world) | Add your own, or leave `VITE_PHOTO` empty |
+| `public/og.jpg` | Link preview image, 1200×630 | Add your own |
+| `public/wazuh/` | Pictures used in project case studies | Add pictures and reference them from a case study |
+| `public/voice/` | NOVA's recorded lines | Optional; see the Mr. Robot world section below |
+
+Keep your own backup of `.env` and `public/`: git does not have them.
+
+Rules for `.env`:
 
 - Only keys starting with `VITE_` are read, and **every value ends up on the public website**.
   Never put passwords, API keys, tokens or a phone number in it.
 - Long text, HTML and lists go inside backticks `` `...` ``. Lists are JSON, so keep `[ ] { } ,` and `"quotes"` exact.
 - Don't use the `$` character.
-- `VITE_SITE_URL` must be your real domain, otherwise link previews and canonical URLs will point to the wrong place.
+- `VITE_SITE_URL` must be your real domain, or link previews point to the wrong place.
 
-Other things to change:
-
-- **Custom domain**: `routes` in `wrangler.jsonc` (or remove them to use only the free `*.workers.dev` address).
-- **Landmark positions**: bottom of `src/landmarks.js` (`dirFrom(angleFromStart, bearing)`).
-- **Colours**: `NEON` in `src/utils.js` and CSS variables in `src/style.css` / `src/portfolio/style.css`.
-
-## Run
-
-```bash
-npm install
-npm run dev      # local dev server
-npm run build    # production build in dist/
-npm run preview  # serve the build
-```
-
-## Admin page (local only)
+## 3. Edit with the admin page
 
 ```bash
 npm run dev      # then open http://localhost:5173/admin
 ```
 
-Add, edit, reorder or delete projects, and edit any other `.env` value. Saving writes `.env` and keeps the previous
-version in `.env.backup`. Run `npm run deploy` afterwards to publish.
+**First time:** the page asks you to set up sign-in. Add the setup key it shows to an authenticator app (Google
+Authenticator, Microsoft Authenticator, Authy or 1Password: *Add account → Enter a setup key*), choose a password of at
+least 12 characters, and type the 6-digit code. After that, every visit needs **the password and a fresh code**.
 
-The page exists only inside the dev server: it is not part of the build, and it refuses requests that don't come
-directly from your own computer (including ones through ngrok). `npm test` checks the `.env` editing and those guards.
+- Sessions last 8 hours or until you press **Sign out**. A code works only once.
+- Five wrong tries lock sign-in for 15 minutes.
+- Your password is stored only as a salted hash, in `.admin-auth.json` on this computer (git ignores it).
+- **Lost your phone or password?** Run `npm run admin:reset`, then open `/admin` to set it up again.
 
-## Deploy
+Once in, you can add, edit, reorder, show/hide or delete projects, write case studies, and edit any other value.
+Case study text: `## Heading` starts a section, `![caption](folder/picture.jpg)` adds a picture from `public/`, and every
+other line is a bullet point. Saving writes `.env` and keeps the previous version in `.env.backup`. Publish with
+`npm run deploy`.
 
-The build bakes the `.env` values and the files in `public/` into `dist/`. Those files are not in the repo,
-so **deploy from your own machine**, where they exist:
+The admin page is not part of the build, so it does not exist on the live site, and it refuses requests that don't come
+directly from your computer. A hidden project is not displayed, but its text is still inside the built files, so don't
+treat it as private.
+
+## 4. Publish
+
+The build puts the `.env` values and the files in `public/` into `dist/`, so **deploy from your own machine**:
 
 ```bash
-npm run deploy   # = vite build + npx wrangler deploy (Cloudflare, uses wrangler.jsonc)
+npm run deploy
 ```
 
-The first time, `wrangler` opens a browser to log in to Cloudflare. For other hosts, run `npm run build` and upload `dist/`
-to Netlify, Vercel or GitHub Pages.
+The first time, Cloudflare's `wrangler` tool asks you to sign in. For other hosts, run `npm run build` and upload `dist/`.
 
-> **Safety guard:** `npm run build` stops with an error when there is no `.env` (`vite.config.js`). So an automatic
-> build from this public repo (Cloudflare/Netlify Git integration, CI) fails instead of publishing a blank site.
-> If you want builds from git anyway, add every `VITE_*` key from your `.env` as a build environment variable in the host's
-> dashboard (Vite reads `VITE_*` variables from the environment too) and supply the images some other way.
+> **If Cloudflare shows a failed build after `git push`:** that build runs from GitHub, which has no `.env`, so it stops
+> on purpose rather than publish a blank site. In Cloudflare, open **Workers & Pages → your project → Settings → Builds**
+> and disconnect the repository. `npm run deploy` keeps working.
 
-## Links
+For your own domain, edit `routes` in `wrangler.jsonc` (or remove it to use the free `*.workers.dev` address).
 
-- `/world.html?play` skips the intro.
-- `/world.html?play#projects` (or `#about`, `#skills`, `#experience`, `#certs`, `#contact`) drops the rover at that section.
-- The **2D** button opens a plain, recruiter-friendly version of the same content.
+## 5. How to play
 
-## Controls
+### Planet world (`world.html`)
 
-WASD / arrows drive · Shift boost · Space jump · R reset · drag to look · scroll to zoom.
-On touch devices, a joystick plus Boost/Jump buttons appear.
+| Action | Keys |
+| --- | --- |
+| Drive | `W` `A` `S` `D` or arrows |
+| Boost / jump / reset | `Shift` / `Space` / `R` |
+| Next section | `N`, or number keys `1`–`7` |
+| Look / zoom | Drag / scroll |
+
+Touch screens get a joystick plus Boost and Jump buttons.
+`world.html?play#projects` (or `#about`, `#skills`, `#experience`, `#certs`, `#contact`) starts at that section.
+
+### Mr. Robot world (`robot.html`)
+
+| Action | Keys |
+| --- | --- |
+| Walk / run | `W` `A` `S` `D` / hold `Shift` |
+| Turn / look | Left and right arrows / drag |
+| Sit, sleep or use the lift | `E`, or the red button |
+| Wave | `F` |
+| Close the panel | `Esc` |
+
+Press **Take the tour** and NOVA holds the character's hand and leads him round every room; any walk key or button
+takes control back. She explains your background, skills, every project and your history in detail, built from `.env`;
+`N` or **Next** skips ahead. Or pick a place in the bottom bar and the character walks there. Rooms: den (About, Contact), server room (Skills),
+arcade (one cabinet per project), office (Experience), trophy room (Certifications), bedroom, balcony, rooftop and
+one hidden room. **NOVA**, an anime-style guide, walks with you and answers a few set questions; she is scripted, not a live AI.
+Her voice is off until you switch it on. It plays the recordings in `public/voice/` (kept out of git) and falls back to
+the browser's speech for any line without one.
+
+The recordings use the openly released voice **Jenny (Dioco)**, an Irish voice which must be credited wherever it is
+used (the page does this). After changing your name, projects or her lines, record them again. You need ffmpeg, the
+[Piper](https://github.com/rhasspy/piper/releases) tool (release `2023.11.14-2`) and the
+[Jenny voice](https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0/en/en_GB/jenny_dioco/medium) from its `v1.0.0`
+release, both the `.onnx` file and its `.json`:
+
+```bash
+node scripts/record-voice.mjs path/to/piper.exe path/to/en_GB-jenny_dioco-medium.onnx
+```
+
+An out-of-date recording is skipped rather than played. Set `VITE_NICKNAME` in `.env` to choose what she calls you.
+To use someone else's recordings instead, replace the `.mp3` files and delete `public/voice/lines.json`. Only use a
+voice you have permission to use.
+
+`robot.html?at=projects` starts at that place (`about`, `skills`, `experience`, `certs`, `contact`, `bedroom`,
+`rooftop`, `roof`).
+
+## 6. Where things are
+
+```
+index.html, world.html, robot.html   the three pages
+admin/                               local content editor and its tests
+src/data.js                          reads your content from .env
+src/portfolio/                       portfolio page
+src/*.js                             planet world (landmarks.js places the buildings)
+src/robot/                           Mr. Robot world
+  main.js        walking, camera, rooms, lift
+  house.js       walls, windows, rooms, rooftop
+  bedroom.js     bedroom, balcony, city towers
+  nightcity.js   sky, flying cars, androids, signs
+  person.js      the cartoon character and its animations
+  anime.js       NOVA's body and animations
+  assistant.js   NOVA's behaviour and what she says
+  voice.js       how she sounds (recordings or browser speech)
+scripts/record-voice.mjs             records her lines
+  stations.js    where you stand to open each section
+  content.js     what each panel says
+```
+
+The Mr. Robot world is a fan tribute, not affiliated with the show or its makers. The quote in the bedroom is from
+Kevin Mitnick's *The Art of Deception*.

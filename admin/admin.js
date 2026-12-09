@@ -23,6 +23,7 @@ async function api(options = {}) {
     headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) location.href = '/admin'; // session ended: back to the sign-in page
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
 }
@@ -55,6 +56,41 @@ const textToLinks = (text) => text.split('\n').filter((line) => line.trim()).map
   return { label: label.trim(), url: url.join('|').trim() };
 });
 
+// case study as plain text: "## Heading" starts a section, every other line is a bullet point
+const detailsToText = (details) => (details || [])
+  .map((s) => [`## ${s.heading}`, ...s.points.map((p) => `- ${p}`), ...(s.images || []).map((i) => `![${i.caption}](${i.src})`)].join('\n'))
+  .join('\n\n');
+const textToDetails = (text) => {
+  const sections = [];
+  for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    if (line.startsWith('##')) sections.push({ heading: line.replace(/^#+\s*/, ''), points: [] });
+    else {
+      if (!sections.length) sections.push({ heading: '', points: [] });
+      const section = sections.at(-1);
+      const image = /^!\[(.*)\]\(([^)]+)\)$/.exec(line);
+      if (image) (section.images ??= []).push({ src: image[2].trim(), caption: image[1].trim() });
+      else section.points.push(line.replace(/^-\s+/, ''));
+    }
+  }
+  return sections;
+};
+
+const eye = (off) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off ? '<path d="M3 3l18 18"/>' : ''}</svg>`;
+
+function visibilityToggle(project) {
+  const toggle = el('button', { type: 'button', className: 'visibility' });
+  const paint = () => {
+    toggle.innerHTML = `${eye(project.hidden)}<span>${project.hidden ? 'Hidden' : 'Shown'}</span>`;
+    toggle.title = project.hidden ? 'Hidden from the site. Click to show it.' : 'Shown on the site. Click to hide it.';
+  };
+  toggle.onclick = () => {
+    if (project.hidden) delete project.hidden; else project.hidden = true;
+    paint(); touched();
+  };
+  paint();
+  return toggle;
+}
+
 function renderProjects() {
   const list = $('#project-list');
   list.replaceChildren(...projects.map((p, i) => {
@@ -67,6 +103,7 @@ function renderProjects() {
     return el('article', {},
       el('div', { className: 'card-head' }, heading,
         el('div', { className: 'actions' },
+          visibilityToggle(p),
           button('↑', () => move(i - 1), i === 0),
           button('↓', () => move(i + 1), i === projects.length - 1),
           button('Delete', () => {
@@ -78,6 +115,10 @@ function renderProjects() {
       field('Tagline', p.tagline || '', (v) => { p.tagline = v; }),
       field('Headline number', p.metric || '', (v) => { p.metric = v; }),
       field('Description', p.description || '', (v) => { p.description = v; }, { rows: 6 }),
+      field('Case study (optional)', detailsToText(p.details), (v) => {
+        const details = textToDetails(v);
+        if (details.length) p.details = details; else delete p.details;
+      }, { rows: p.details ? 16 : 3, hint: '"## Heading" starts a section, "![caption](folder/picture.jpg)" adds a picture from public/, other lines are bullet points' }),
       field('Tags', (p.tags || []).join(', '), (v) => { p.tags = v.split(',').map((t) => t.trim()).filter(Boolean); }, { hint: 'Separate with commas' }),
       field('Accent colour', p.color || '#00f0ff', (v) => { p.color = v; }, { type: 'color' }),
       field('Links', linksToText(p.links), (v) => { p.links = textToLinks(v); }, { rows: 2, hint: 'One per line:  GitHub | https://github.com/…' }));
@@ -120,6 +161,12 @@ $('#add').onclick = () => {
   projects.push({ title: '', tagline: '', metric: '', description: '', tags: [], color: '#00f0ff', links: [] });
   renderProjects(); touched();
   $('#project-list').lastElementChild.querySelector('input').focus();
+};
+
+$('#logout').onclick = async () => {
+  if (!$('#save').disabled && !confirm('You have unsaved changes. Sign out anyway?')) return;
+  await fetch('/admin/api/logout', { method: 'POST', headers: { 'X-Admin-Token': token } }).catch(() => {});
+  location.href = '/admin';
 };
 
 $('#save').onclick = async () => {
