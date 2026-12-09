@@ -34,14 +34,22 @@ export function createVoice() {
   let on = false;
   let speaking = false;
   let turn = 0; // anything started in an older turn is ignored
-  let audio = null;
+  const playing = new Set(); // every recording that is playing: there must never be two
+  let recent = ['', 0]; // the last line asked for, and when
+
+  function silence() {
+    for (const a of playing) {
+      a.onpause = a.onended = null;
+      a.pause();
+    }
+    playing.clear();
+    synth?.cancel();
+    speaking = false;
+  }
 
   function stop() {
     turn++;
-    speaking = false;
-    synth?.cancel();
-    audio?.pause();
-    audio = null;
+    silence();
   }
 
   // recordings made from a script list their words, so an out-of-date one is never played
@@ -87,21 +95,34 @@ export function createVoice() {
   }
 
   async function say(text, name) {
+    // the same line asked for twice in a moment (two triggers at once) is one line, not an echo
+    const now = performance.now();
+    if (on && speaking && recent[0] === text && now - recent[1] < 1500) return;
+    recent = [text, now];
     stop();
     if (!on) return;
     const mine = turn;
     const file = name ? await recordingFor(name, text) : null;
     if (mine !== turn) return;
     if (!file) return synthesise(text, mine);
-    audio = new Audio(file);
-    audio.onplaying = () => mine === turn && (speaking = true);
-    audio.onended = audio.onpause = () => mine === turn && (speaking = false);
-    audio.play().catch(() => synthesise(text, mine));
+    silence(); // belt and braces: nothing else may still be sounding
+    const clip = new Audio(file);
+    playing.add(clip);
+    clip.onplaying = () => mine === turn && (speaking = true);
+    clip.onended = clip.onpause = () => {
+      playing.delete(clip);
+      if (mine === turn) speaking = false;
+    };
+    clip.play().catch(() => {
+      playing.delete(clip);
+      synthesise(text, mine);
+    });
   }
 
   return {
     supported: !!synth,
     say,
+    stop,
     get on() {
       return on;
     },

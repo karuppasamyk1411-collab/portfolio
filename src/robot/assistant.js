@@ -239,6 +239,11 @@ export function createAssistant(scene, { reducedMotion, onGo }) {
     say(id) {
       say(LINES[id], id);
     },
+    /** you walked away: stop talking, leave the words on screen */
+    stop() {
+      voice.stop();
+      talkUntil = clockNow;
+    },
     arrive(id) {
       const text = lineFor(id);
       if (text) say(text, id);

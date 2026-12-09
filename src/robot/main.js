@@ -156,6 +156,8 @@ async function main() {
   let level = 0; // 0 = the apartment, 1 = the rooftop
   let rideOnArrival = false;
   let tour = null; // { stop, waited } while NOVA is leading
+  let stillFor = 0; // how long you have stood still
+  let announced = null; // the place NOVA has already spoken about, so she says it once
   const visited = new Set();
   const drawMap = floorMap($('#map'), visited);
 
@@ -527,8 +529,8 @@ async function main() {
     current = here;
     const group = here?.startsWith('project-') ? 'projects' : here;
     for (const [id, b] of Object.entries(buttons)) b.setAttribute('aria-pressed', String(id === (group === 'roof' ? 'lift' : group)));
-    if (here) nova.arrive(here);
-    if (here === 'welcome' || here === 'projects') person.wave();
+    nova.stop(); // walking away ends what she was saying
+    announced = null;
     if (here && here !== dismissed) showPanel(here);
     else if (!here) {
       $('#panel').hidden = true;
@@ -558,9 +560,16 @@ async function main() {
     const dt = Math.min(clock.getDelta(), 0.05);
     t += dt;
     const speed = dt > 0 ? walk(dt) : 0;
+    stillFor = speed < 0.2 ? stillFor + dt : 0;
     person.group.rotation.y = heading;
     person.animate(dt, speed, t, !!tour);
     checkPlace();
+    // she speaks once you are in the place and standing still, not while you walk through it
+    if (current && current !== announced && stillFor > 0.5 && !posedAt) {
+      announced = current;
+      nova.arrive(current);
+      if (current === 'welcome' || current === 'projects') person.wave();
+    }
     placeCamera(dt);
     updateStations(t, current);
     drawMap(pos, heading, roomId);
