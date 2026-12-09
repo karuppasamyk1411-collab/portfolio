@@ -251,6 +251,12 @@ export function initUI({ onStart, onTeleport, onReset, onDismiss }) {
   classicBtn.title = 'Back to the portfolio';
   classicBtn.className = 'alt';
   nav.appendChild(classicBtn);
+  const robotBtn = document.createElement('button');
+  robotBtn.innerHTML = '<span class="num">↗</span>Mr. Robot';
+  robotBtn.title = 'Open the Mr. Robot world';
+  robotBtn.className = 'alt';
+  robotBtn.onclick = () => (location.href = './robot.html');
+  nav.appendChild(robotBtn);
   $('#menu-btn').onclick = () => document.body.classList.toggle('menu-open');
 
   // tour order used by the panel's prev / next

@@ -355,3 +355,44 @@ initWorldTour({
   title: text('TOUR_TITLE'),
   body: text('TOUR_TEXT'),
 });
+
+/* ── 3D World chooser: every "3D World" link offers both worlds ── */
+const WORLDS = [
+  {
+    href: 'world.html',
+    title: 'Cyber planet',
+    text: 'Drive a neon rover around a tiny planet where every landmark is part of this CV.',
+    img: 'world-preview.jpg',
+    alt: 'A neon car driving on a cyber planet',
+  },
+  {
+    href: 'robot.html',
+    title: 'Mr. Robot apartment',
+    text: "Walk through a hacker's high-rise apartment, rooftop and rainy night city. NOVA, a holographic guide, can lead a hand-in-hand tour.",
+    img: 'robot-preview.jpg',
+    alt: 'A character and a guide on a rooftop above a neon city at night',
+    note: 'Fan tribute to Mr. Robot',
+  },
+];
+const picker = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'world-picker' }));
+picker.setAttribute('aria-labelledby', 'world-picker-title');
+picker.innerHTML = `<form method="dialog"><button class="picker-close" aria-label="Close">✕</button></form>
+  <h2 id="world-picker-title">Choose a 3D world</h2>
+  <div class="picker-grid">${WORLDS.map(
+    (w) => `<a class="picker-card" href="${w.href}">
+      <img src="${w.img}" alt="${esc(w.alt)}" loading="lazy" />
+      <span class="picker-body"><b>${esc(w.title)}</b><span>${esc(w.text)}</span>${w.note ? `<small>${esc(w.note)}</small>` : ''}<span class="btn primary sm">Enter ↗</span></span>
+    </a>`,
+  ).join('')}</div>`;
+// a click on the dimmed backdrop lands on the dialog itself
+picker.addEventListener('click', (e) => {
+  if (e.target === picker) picker.close();
+});
+document.addEventListener('click', (e) => {
+  const link = e.target.closest?.('a[href="world.html"]');
+  // let "open in a new tab" and friends behave normally
+  if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.closest('.world-picker')) return;
+  e.preventDefault();
+  picker.showModal();
+});
+

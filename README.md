@@ -6,7 +6,7 @@ An interactive portfolio built with Three.js and Vite. Live: <https://karuppasec
 | --- | --- |
 | `index.html` | The portfolio: a 3D SOC desk, CRT screens, live-looking security logs, project case studies |
 | `world.html` | A tiny cyber planet you drive around in a neon rover; each landmark opens part of the CV |
-| `robot.html` | A Mr. Robot fan world: walk a cartoon character through a high-rise apartment in a rainy night city |
+| `robot.html` | (opened from the **3D World** chooser) A Mr. Robot fan world: walk a cartoon character through a high-rise apartment in a rainy night city |
 | `/admin` | A content editor that exists only on your own computer (see below) |
 
 ## 1. Quick start
