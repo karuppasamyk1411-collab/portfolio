@@ -7,6 +7,8 @@ An interactive portfolio built with Three.js and Vite. Live: <https://karuppasec
 | `index.html` | The portfolio: a 3D SOC desk, CRT screens, live-looking security logs, project case studies |
 | `world.html` | A tiny cyber planet you drive around in a neon rover; each landmark opens part of the CV |
 | `robot.html` | (opened from the **3D World** chooser) A Mr. Robot fan world: walk a cartoon character through a high-rise apartment in a rainy night city |
+| `drive.html` | (Long drive button in My Earth) A night motorway out of Newcastle in a 520d-style saloon, through traffic at speed, with a behind-the-car and a driver's-seat camera |
+| `space.html` | (opened from the **3D World** chooser) Space flight: fly a ship through a neon solar system with NOVA as copilot, land on all eight planets and drive across them, or enter the planets that open this CV |
 | `/admin` | A content editor that exists only on your own computer (see below) |
 
 ## 1. Quick start
@@ -104,6 +106,29 @@ For your own domain, edit `routes` in `wrangler.jsonc` (or remove it to use the 
 Touch screens get a joystick plus Boost and Jump buttons.
 `world.html?play#projects` (or `#about`, `#skills`, `#experience`, `#certs`, `#contact`) starts at that section.
 
+### Long drive (`drive.html`)
+W accelerates, S brakes, A / D change lane, Shift is sport mode (up to 270 km/h), C (or a double-click) switches between
+the view behind the car and the driver's seat. UK rules: you drive on the left and overtake in the right-hand lane.
+Overhead signs point to Newcastle, the Tyne Bridge, Gateshead and Durham. Engine and wind sound can be switched off.
+
+### Space flight (`space.html`)
+You start in orbit around Earth, which is home: pressing E near it opens your own planet (`world.html`, with the land,
+the landmarks and a **rocket on the launch pad** that flies you back out to space). W / S fly forward and back, A / D
+strafe, drag or the arrow keys steer, Space and C go up and down, Shift boosts, and E lands, enters or launches. The NAV
+list warps to the Sun, the eight planets or the black hole.
+
+- **Planets:** the other seven can be landed on and driven across, each with its own gravity. Every planet also shows
+  one part of the portfolio on an info card (`src/space/info.js`, read from your own content); the small planets around
+  Earth open the matching section of your planet.
+- **The Sun:** fly into it, then step out as a person onto a platform inside the plasma.
+- **The black hole:** its gravity pulls ships in; crossing the edge puts you on a platform inside it, where a glowing gate
+  leads to the **multiverse**, a void of bubble universes. Each bubble opens another world on this site (My Earth, the Mr.
+  Robot apartment and rooftop, the Projects landmarks, the portfolio); one leads home.
+- **NOVA:** the AI copilot's lines are in `src/space/lines.js`; after changing them, re-record with
+  `node scripts/record-voice.mjs <piper.exe> <voice.onnx>`.
+
+`space.html?at=mars` parks you at a planet and `?land=mars` puts you on its surface. `?debug` exposes the flight state for testing.
+
 ### Mr. Robot world (`robot.html`)
 
 | Action | Keys |
@@ -142,12 +167,14 @@ voice you have permission to use.
 ## 6. Where things are
 
 ```
-index.html, world.html, robot.html   the three pages
+index.html, world.html, robot.html, space.html   the four pages
 admin/                               local content editor and its tests
 src/data.js                          reads your content from .env
 src/portfolio/                       portfolio page
 src/*.js                             planet world (landmarks.js places the buildings)
 src/robot/                           Mr. Robot world
+src/space/                           space-flight world (planets, flight, landing surfaces, NOVA's lines)
+src/realism.js                       reflections and contact shadows shared by the 3D worlds
   main.js        walking, camera, rooms, lift
   house.js       walls, windows, rooms, rooftop
   bedroom.js     bedroom, balcony, city towers

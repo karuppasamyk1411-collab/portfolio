@@ -360,8 +360,8 @@ initWorldTour({
 const WORLDS = [
   {
     href: 'world.html',
-    title: 'Cyber planet',
-    text: 'Drive a neon rover around a tiny planet where every landmark is part of this CV.',
+    title: 'My Earth',
+    text: 'Drive a neon rover around my own planet, where every landmark is part of this CV. A rocket on the launch pad flies you out to space.',
     img: 'world-preview.jpg',
     alt: 'A neon car driving on a cyber planet',
   },
@@ -373,6 +373,12 @@ const WORLDS = [
     alt: 'A character and a guide on a rooftop above a neon city at night',
     note: 'Fan tribute to Mr. Robot',
   },
+  {
+    href: 'space.html',
+    title: 'Space flight',
+    text: 'Fly a ship through a neon solar system with NOVA as your AI copilot. Land on every planet and drive across it, or enter the planets that open this CV.',
+    art: '🚀',
+  },
 ];
 const picker = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'world-picker' }));
 picker.setAttribute('aria-labelledby', 'world-picker-title');
@@ -380,7 +386,7 @@ picker.innerHTML = `<form method="dialog"><button class="picker-close" aria-labe
   <h2 id="world-picker-title">Choose a 3D world</h2>
   <div class="picker-grid">${WORLDS.map(
     (w) => `<a class="picker-card" href="${w.href}">
-      <img src="${w.img}" alt="${esc(w.alt)}" loading="lazy" />
+      ${w.img ? `<img src="${w.img}" alt="${esc(w.alt)}" loading="lazy" />` : `<span class="picker-art" aria-hidden="true">${w.art}</span>`}
       <span class="picker-body"><b>${esc(w.title)}</b><span>${esc(w.text)}</span>${w.note ? `<small>${esc(w.note)}</small>` : ''}<span class="btn primary sm">Enter ↗</span></span>
     </a>`,
   ).join('')}</div>`;
@@ -388,7 +394,10 @@ picker.innerHTML = `<form method="dialog"><button class="picker-close" aria-labe
 picker.addEventListener('click', (e) => {
   if (e.target === picker) picker.close();
 });
+// "3D World" now opens My Earth straight away (Mr. Robot, space and the long drive are reached from there).
+// The chooser stays available for anyone who adds ?choose to the address.
 document.addEventListener('click', (e) => {
+  if (!new URLSearchParams(location.search).has('choose')) return;
   const link = e.target.closest?.('a[href="world.html"]');
   // let "open in a new tab" and friends behave normally
   if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.closest('.world-picker')) return;

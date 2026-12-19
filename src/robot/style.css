@@ -117,14 +117,14 @@ body.asleep::before { opacity: 0.42; }
 .nova-head button { background: none; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 11px; padding: 2px 7px; cursor: pointer; }
 .nova-head::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
 #nova-toggle { order: 2; margin-left: auto; }
-#nova-voice, #nova-steps { order: 4; }
+#nova-voice, #nova-steps, #nova-mic { order: 4; }
 #nova.closed .nova-head::after { display: none; }
 #nova-line { margin: 8px 0; min-height: 40px; font-size: 13px; line-height: 1.5; color: #e6fbff; }
 #nova-asks { display: flex; flex-wrap: wrap; gap: 5px; }
 #nova-asks button { font-size: 11px; padding: 4px 8px; cursor: pointer; background: rgba(127, 233, 255, 0.08); border: 1px solid rgba(127, 233, 255, 0.3); }
 #nova-asks button:hover { background: rgba(127, 233, 255, 0.22); }
 #nova.closed { width: auto; }
-#nova.closed #nova-line, #nova.closed #nova-asks, #nova.closed span, #nova.closed #nova-voice, #nova.closed #nova-steps { display: none; }
+#nova.closed #nova-line, #nova.closed #nova-asks, #nova.closed span, #nova.closed #nova-voice, #nova.closed #nova-steps, #nova.closed #nova-mic { display: none; }
 #tour.nudge { animation: tour-nudge 0.7s ease-in-out 2; }
 @keyframes tour-nudge { 50% { transform: translateX(-50%) scale(1.12); box-shadow: 0 0 30px rgba(127, 233, 255, 0.9); } }
 @media (max-width: 720px) { @keyframes tour-nudge { 50% { transform: scale(1.12); box-shadow: 0 0 30px rgba(127, 233, 255, 0.9); } } }

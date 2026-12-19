@@ -1,0 +1,87 @@
+:root { --cyan: #00e5ff; --magenta: #ff2bd6; --text: #dff9ff; --muted: #7fa3b0; --bg: rgba(4, 10, 22, 0.82); --mono: 'JetBrains Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #03040a; color: var(--text); font: 13px/1.5 var(--mono); }
+canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+a { color: var(--cyan); }
+button { font: inherit; color: var(--text); cursor: pointer; }
+
+header { position: fixed; z-index: 3; top: 12px; left: 12px; display: flex; gap: 8px; }
+header a { padding: 6px 10px; text-decoration: none; background: var(--bg); border: 1px solid rgba(0, 229, 255, 0.4); font-size: 12px; }
+header a:hover { background: rgba(0, 229, 255, 0.18); }
+
+/* flight readout */
+#hud { position: fixed; z-index: 3; top: 54px; left: 12px; padding: 8px 12px; min-width: 210px; background: var(--bg); border: 1px solid rgba(0, 229, 255, 0.4); box-shadow: 0 0 18px rgba(0, 229, 255, 0.15); }
+#hud .row { display: flex; align-items: baseline; gap: 8px; }
+#hud span { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; min-width: 72px; }
+#hud b { color: var(--cyan); font-weight: 700; }
+#hud small { color: var(--muted); }
+
+/* land / launch prompt */
+#land { position: fixed; z-index: 4; left: 50%; bottom: 150px; transform: translateX(-50%); padding: 12px 22px; font-size: 14px; letter-spacing: 0.06em; background: rgba(4, 22, 34, 0.92); border: 1px solid var(--cyan); box-shadow: 0 0 24px rgba(0, 229, 255, 0.5); animation: pulse 1.4s ease-in-out infinite; }
+#land[hidden] { display: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 36px rgba(255, 43, 214, 0.7); border-color: var(--magenta); } }
+
+/* navigation computer */
+#navcomputer { position: fixed; z-index: 3; top: 12px; right: 12px; width: 190px; background: var(--bg); border: 1px solid rgba(0, 229, 255, 0.4); max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+#nav-toggle { background: none; border: 0; border-bottom: 1px solid rgba(0, 229, 255, 0.25); padding: 8px 10px; text-align: left; letter-spacing: 0.16em; font-size: 11px; color: var(--cyan); }
+#nav-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+#nav-list h3 { margin: 6px 4px 2px; font-size: 10px; letter-spacing: 0.16em; color: var(--muted); font-weight: 400; }
+#nav-list button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; background: rgba(0, 229, 255, 0.05); border: 1px solid rgba(0, 229, 255, 0.22); font-size: 12px; }
+#nav-list button:hover { background: rgba(0, 229, 255, 0.2); }
+#nav-list button i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; background: currentColor; }
+#nav-list button.here { border-color: var(--magenta); }
+#navcomputer.closed #nav-list { display: none; }
+#navcomputer.disabled #nav-list { opacity: 0.4; pointer-events: none; }
+
+/* NOVA's hologram */
+#nova { position: fixed; z-index: 3; left: 12px; bottom: 12px; width: 330px; padding: 8px 10px; background: var(--bg); border: 1px solid rgba(0, 229, 255, 0.45); box-shadow: 0 0 22px rgba(0, 229, 255, 0.18); }
+.nova-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 11px; color: var(--muted); }
+.nova-head strong { color: var(--cyan); font-size: 13px; letter-spacing: 0.12em; white-space: nowrap; }
+.nova-head button { background: none; border: 1px solid rgba(255, 255, 255, 0.2); font-size: 11px; padding: 2px 7px; }
+#nova-toggle { margin-left: auto; order: 2; }
+#nova-voice { order: 3; }
+.nova-body { display: flex; gap: 10px; margin-top: 6px; }
+#nova-holo { width: 96px; height: 120px; flex: none; }
+#nova-line { margin: 0; min-height: 96px; max-height: 120px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; color: #e6fbff; }
+.nova-credit { margin: 4px 0 0; font-size: 9.5px; color: var(--muted); text-align: right; }
+#nova.closed .nova-body, #nova.closed .nova-credit, #nova.closed span, #nova.closed #nova-voice { display: none; }
+#nova.closed { width: auto; }
+
+#keys { position: fixed; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; max-width: 380px; text-align: center; font-size: 11px; color: var(--muted); text-shadow: 0 0 6px #000; pointer-events: none; transition: opacity 1.5s; }
+#keys.fade { opacity: 0; }
+
+/* on-screen controls for touch screens */
+#pad { position: fixed; z-index: 4; left: 0; right: 0; bottom: 14px; display: none; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+#pad button { pointer-events: auto; background: rgba(4, 22, 34, 0.7); border: 1px solid rgba(0, 229, 255, 0.5); font-size: 18px; width: 54px; height: 54px; touch-action: none; user-select: none; }
+.pad-dir { display: grid; grid-template-columns: repeat(3, 54px); grid-template-areas: '. t .' 'l . r' '. b .'; gap: 4px; }
+.pad-dir [data-hold='thrust'] { grid-area: t; } .pad-dir [data-hold='left'] { grid-area: l; } .pad-dir [data-hold='right'] { grid-area: r; } .pad-dir [data-hold='back'] { grid-area: b; }
+.pad-act { display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
+.pad-act button { width: 74px; height: 46px; font-size: 12px; }
+
+#fade { position: fixed; inset: 0; z-index: 9; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.7s ease; }
+#fade.on { opacity: 1; }
+#boot { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #03040a; color: var(--cyan); letter-spacing: 0.2em; font-size: 12px; transition: opacity 0.8s; }
+#boot.gone { opacity: 0; pointer-events: none; }
+
+@media (pointer: coarse) {
+  #pad { display: flex; }
+  #keys { display: none; }
+  #land { bottom: 190px; }
+  #nova { bottom: 84px; width: calc(100% - 24px); }
+}
+@media (max-width: 720px) {
+  #navcomputer { top: 54px; width: 150px; }
+  #hud { min-width: 170px; }
+  #nova-line { min-height: 70px; max-height: 80px; }
+  #nova-holo { width: 72px; height: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { #land { animation: none; } #fade { transition: none; } }
+
+/* what this planet says about Samy */
+#info { position: fixed; z-index: 3; left: 12px; top: 176px; width: 270px; padding: 10px 12px 10px; background: var(--bg); border: 1px solid rgba(255, 43, 214, 0.55); box-shadow: 0 0 20px rgba(255, 43, 214, 0.18); }
+#info[hidden] { display: none; }
+#info h2 { margin: 0 20px 6px 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--magenta); }
+#info ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; color: #e6fbff; max-height: 34vh; overflow-y: auto; }
+#info li::before { content: '▸ '; color: var(--cyan); }
+#info-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) { #info { top: auto; bottom: 150px; left: 12px; right: 12px; width: auto; } #info ul { max-height: 20vh; } }

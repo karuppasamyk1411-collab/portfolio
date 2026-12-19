@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Long Drive | %VITE_NAME%</title>
+    <meta name="description" content="A night drive down an endless neon motorway in a 520d-style saloon, through traffic at speed. By %VITE_NAME%." />
+    <link rel="canonical" href="%VITE_SITE_URL%/drive" />
+    <meta property="og:title" content="Long Drive | %VITE_NAME%" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta name="theme-color" content="#03040a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="A night drive on a motorway. W to accelerate, S to brake, A and D to steer."></canvas>
+
+    <header>
+      <a href="./">← Portfolio</a>
+      <a href="world.html">My Earth</a>
+      <a href="space.html">Space flight</a>
+      <button type="button" id="sound" aria-pressed="true">🔊 engine on</button>
+    </header>
+
+    <div id="dash" aria-live="off">
+      <div id="speed"><b id="kmh">0</b><span>km/h</span></div>
+      <div class="dash-row"><span>DISTANCE</span><b id="km">0.0 km</b></div>
+      <div class="dash-row"><span>OVERTAKES</span><b id="overtakes">0</b></div>
+      <div class="dash-row"><span>BEST SPEED</span><b id="best">0 km/h</b></div>
+      <div id="bar"><i id="bar-fill"></i></div>
+    </div>
+
+    <p id="road-sign" hidden></p>
+    <p id="crash" hidden>⚠ COLLISION</p>
+    <p id="keys">W accelerate · S brake · A D change lane · Shift sport mode · C camera</p>
+
+    <div id="pad" aria-label="Driving controls">
+      <div class="pad-dir">
+        <button type="button" data-hold="left" aria-label="Steer left">◀</button>
+        <button type="button" data-hold="right" aria-label="Steer right">▶</button>
+      </div>
+      <div class="pad-act">
+        <button type="button" data-hold="brake">BRAKE</button>
+        <button type="button" data-hold="gas">GAS</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/drive/main.js"></script>
+  </body>
+</html>

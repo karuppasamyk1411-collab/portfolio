@@ -37,6 +37,8 @@ import './style.css';
 import { R, tangentTowards, walk, anyPerpendicular, orientQuat, placeOnSurface } from './utils.js';
 import { createPlanet, scatterProps, createSky, createOrbs } from './planet.js';
 import { createRover, START, START_FWD } from './rover.js';
+import { createRocket } from './rocket.js';
+import { createHome } from './home.js';
 import { createLandmarks } from './landmarks.js';
 import { initUI } from './ui.js';
 
@@ -133,6 +135,27 @@ async function main() {
   }
   const orbs = createOrbs(scene, obstacles);
   const rover = createRover(scene);
+  createHome(scene, obstacles); // Samy's private spot in Newcastle upon Tyne, by the start
+
+  /* ── the rocket on the launch pad: drive up to it and fly out to the other planets ── */
+  const rocket = createRocket(scene, walk(START, START_FWD.clone().applyAxisAngle(START, -0.7), 22), { reducedMotion });
+  const launchBtn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'launch-btn', type: 'button', hidden: true, textContent: '🚀 Launch to space  [L]' }));
+  const launchFade = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'launch-fade' }));
+  let nearRocket = false;
+  function launchRocket() {
+    if (!started || rocket.launching) return;
+    launchBtn.hidden = true;
+    rocket.launch(() => {
+      launchFade.classList.add('on');
+      setTimeout(() => (location.href = './space.html'), 700);
+    });
+  }
+  launchBtn.onclick = launchRocket;
+  // ?debug exposes a shortcut that drives you next to the rocket, for testing the launch
+  if (new URLSearchParams(location.search).has('debug')) window.__world = { rocket, toRocket: () => rover.teleport(walk(rocket.dir, tangentTowards(rocket.dir, START), 6), tangentTowards(rocket.dir, START)) };
+  addEventListener('keydown', (e) => {
+    if (e.code === 'KeyL' && !e.repeat && nearRocket) launchRocket();
+  });
 
   /* ── camera rig ── */
   const cam = { up: START.clone(), fwd: START_FWD.clone(), yaw: 0, dist: 11 };
@@ -350,7 +373,9 @@ async function main() {
     if (started) {
       const input = ui.getInput();
       input.atDestination = !!current && current.id !== 'welcome'; // driver hops out at landmarks
-      rover.update(dt, input, obstacles);
+      if (!rocket.launching) rover.update(dt, input, obstacles);
+      nearRocket = !rocket.launching && rover.state.pos.distanceTo(rocket.dir) * R < 14;
+      launchBtn.hidden = !nearRocket;
       updateCamera(dt);
       checkZones();
       updateGuide();
@@ -361,6 +386,7 @@ async function main() {
       camera.up.set(0, 1, 0);
       camera.lookAt(lookCur);
     }
+    rocket.update(dt, t);
     orbs.update(dt, rover.state);
     landmarks.update(t, dt);
     planet.update(t);

@@ -25,7 +25,8 @@ const work = mkdtempSync(join(tmpdir(), 'nova-voice-'));
 try {
   const { scriptLines } = await vite.ssrLoadModule('/src/robot/assistant.js');
   const { forSpeech } = await vite.ssrLoadModule('/src/robot/voice.js');
-  const lines = scriptLines();
+  const { SPACE_LINES } = await vite.ssrLoadModule('/src/space/lines.js');
+  const lines = { ...scriptLines(), ...SPACE_LINES };
   mkdirSync('public/voice', { recursive: true });
   for (const [name, text] of Object.entries(lines)) {
     const wav = join(work, `${name}.wav`);

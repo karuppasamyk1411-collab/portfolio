@@ -564,6 +564,9 @@ async function main() {
 
   const nova = createAssistant(scene, {
     reducedMotion,
+    onTour: () => {
+      if (!tour) startTour();
+    },
     onGo: (id) => {
       endTour();
       goTo(STATIONS.find((s) => s.id === id));

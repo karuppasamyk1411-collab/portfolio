@@ -104,7 +104,10 @@ const role = (e) => `${e.role} at ${e.company}, ${e.period}. ${(e.points || []).
 
 // the in-depth explanations are built from your own content, so they stay in step with the site
 const LINES = {
-  welcome: `Oh, hi there. I'm Nova. This is ${first}'s place. Want me to show you around?`,
+  welcome: `Hello! I'm Nova, ${first}'s AI assistant. This is his place. Want me to show you around?`,
+  intro: `Hello! I'm Nova, ${first}'s AI assistant. I can tell you about his projects, skills and experience, or take you on a tour. Just ask me out loud.`,
+  thanks: "You're welcome! Is there anything else you'd like to see?",
+  unknown: "Sorry, I didn't catch that. Try asking about his projects, his skills, his experience, or how to contact him.",
   about: `So, this is where ${first} works. Here's the story, in his own words. ${plain(about)}`,
   skills: `This is the server room. Let me walk you through his toolkit. ${skills.map((g) => `${g.category}: ${g.items.join(', ')}.`).join(' ')}`,
   projects: `Welcome to the arcade! There are ${projects.length} projects here, one in each cabinet. ${projects.map((p) => sentence(p.title)).join(' ')}`,
@@ -119,7 +122,7 @@ const LINES = {
   roof: "Here we are. The rain, the traffic, the whole city. Pretty nice, isn't it?",
   secret: "Wait, you actually found it? Okay, I'm impressed.",
   'tour-start': `Okay ${first}, take my hand. I'll show you around.`,
-  'tour-end': "And that's the tour. Stay as long as you like.",
+  'tour-end': "And that's the tour. Thank you for visiting. Stay as long as you like.",
   'tour-stay': `Stay with me, ${first}. I'll lead the way. Tap Stop the tour whenever you want to explore on your own.`,
 };
 
@@ -137,6 +140,16 @@ const QUESTIONS = [
   { id: 'ask-roof', ask: 'Rooftop', go: 'roof', answer: () => "Sure, follow me. The lift's this way." },
 ];
 
+/** words that tell which question a visitor is asking out loud */
+const TOPICS = {
+  'ask-who': /\b(who|lives?|owner|himself|about (him|samy|karuppasamy))\b/,
+  'ask-project': /\b(projects?|built|best|portfolio|lab|wazuh)\b/,
+  'ask-skills': /\b(skills?|tools?|tech|stack|know|good at)\b/,
+  'ask-experience': /\b(experience|jobs?|career|worked|work history|study|studied|education|degree|university)\b/,
+  'ask-contact': /\b(contact|hire|hiring|email|reach|available|recruit|get in touch)\b/,
+  'ask-roof': /\b(roof|rooftop|terrace|view)\b/,
+};
+
 function lineFor(id) {
   if (!id?.startsWith('project-')) return LINES[id];
   const p = projects[Number(id.split('-')[1])];
@@ -152,7 +165,7 @@ export const scriptLines = () => ({
   ...Object.fromEntries(QUESTIONS.map((q) => [q.id, q.answer()])),
 });
 
-export function createAssistant(scene, { reducedMotion, onGo }) {
+export function createAssistant(scene, { reducedMotion, onGo, onTour = () => {} }) {
   const guide = createAnimeGuide();
   scene.add(guide.group);
   const trail = []; // where you have walked, so she takes the same way through the doors
@@ -209,6 +222,80 @@ export function createAssistant(scene, { reducedMotion, onGo }) {
     if (voice.on) voice.say(...spoken);
     voiceButton.blur();
   };
+  /* ── talk to her: the browser's own speech recognition turns your voice into words, she answers aloud ── */
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micButton = box.querySelector('#nova-mic');
+  if (!Recognition) micButton.hidden = true;
+  const reply = (id) => say(LINES[id], id);
+  function understand(heard) {
+    const words = heard.toLowerCase();
+    if (/\b(thank|thanks|cheers)\b/.test(words)) return reply('thanks');
+    if (/\b(tour|show me around|walk me|take me around)\b/.test(words)) return onTour();
+    const question = QUESTIONS.find((q) => TOPICS[q.id].test(words));
+    if (question) {
+      say(question.answer(), question.id);
+      return onGo(question.go);
+    }
+    if (/\b(hello|hi|hey|good (morning|afternoon|evening))\b/.test(words)) return reply('intro');
+    reply('unknown');
+  }
+  /** wait until she has finished speaking, so the microphone does not hear her */
+  function afterSpeech(fn) {
+    const t0 = performance.now();
+    const timer = setInterval(() => {
+      const waited = performance.now() - t0;
+      if (waited > 1200 && !voice.speaking) {
+        clearInterval(timer);
+        fn();
+      } else if (waited > 25000) clearInterval(timer);
+    }, 150);
+  }
+  let listening = null;
+  let introduced = false;
+  function listen() {
+    const recognition = new Recognition();
+    recognition.lang = 'en-GB';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    const done = () => {
+      listening = null;
+      micButton.textContent = '🎤 talk';
+      micButton.setAttribute('aria-pressed', 'false');
+    };
+    recognition.onresult = (e) => understand(e.results[0][0].transcript);
+    recognition.onerror = (e) => {
+      done();
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say("I can't hear you. Allow the microphone for this page in your browser, then try again.");
+    };
+    recognition.onend = done;
+    listening = recognition;
+    micButton.textContent = '🎤 listening…';
+    micButton.setAttribute('aria-pressed', 'true');
+    try {
+      recognition.start();
+    } catch {
+      done();
+    }
+  }
+  micButton.onclick = () => {
+    micButton.blur();
+    if (listening) return void listening.stop();
+    if (!voice.on) {
+      // she answers aloud, so switch her voice on
+      voice.setOn(true);
+      voiceButton.textContent = '🔊 voice on';
+      voiceButton.setAttribute('aria-pressed', 'true');
+    }
+    if (!introduced) {
+      introduced = true;
+      reply('intro');
+      afterSpeech(listen);
+    } else {
+      voice.stop();
+      listen();
+    }
+  };
+
   box.querySelector('#nova-toggle').onclick = (e) => {
     const closed = box.classList.toggle('closed');
     e.currentTarget.textContent = closed ? '+' : '–';

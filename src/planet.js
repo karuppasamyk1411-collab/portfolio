@@ -12,6 +12,7 @@ import {
   neonEdges,
   DARK_METAL,
 } from './utils.js';
+import { fbm3 } from './space/planets.js';
 
 const NEON_LIST = [NEON.cyan, NEON.magenta, NEON.green, NEON.violet, NEON.amber];
 
@@ -22,9 +23,53 @@ function randomDir(rand) {
   return new THREE.Vector3(s * Math.cos(t), u, s * Math.sin(t));
 }
 
+/* ───────────────────────── The real Earth: continents, oceans and ice ───────────────────────── */
+
+const SEA = 0.55; // continent noise above this is land
+let islands = []; // every landmark sits on dry land, so each gets an island if the continents miss it
+
+/** how "landy" a direction is: above SEA is land, below is ocean */
+export function landAmount(d) {
+  let n = fbm3(d.x * 1.8 + 3.1, d.y * 1.8 + 1.7, d.z * 1.8 + 5.2, 5);
+  for (const i of islands) {
+    const k = d.distanceTo(i.dir) * R;
+    if (k < i.radius) n = Math.max(n, SEA + 0.04 + (1 - k / i.radius) * 0.14);
+  }
+  return n;
+}
+export const isLand = (d) => landAmount(d) > SEA + 0.015 && Math.abs(d.y) < 0.9;
+
+const OCEAN = ['#052a63', '#0b4a95', '#1b7fc4'].map((c) => new THREE.Color(c));
+const LAND = {
+  sand: new THREE.Color('#d3c47e'),
+  grass: new THREE.Color('#3a9b4a'),
+  forest: new THREE.Color('#1f6e3a'),
+  dry: new THREE.Color('#9a9a52'),
+  rock: new THREE.Color('#857b6c'),
+  snow: new THREE.Color('#eaf2f6'),
+  ice: new THREE.Color('#d4e8f2'),
+};
+function earthColor(d, out) {
+  const lat = Math.abs(d.y);
+  const n = landAmount(d);
+  if (lat > 0.88 + (fbm3(d.x * 6, d.y * 6, d.z * 6, 2) - 0.5) * 0.05) return out.copy(LAND.ice);
+  if (n <= SEA) {
+    const depth = Math.min(1, (SEA - n) / 0.22);
+    const k = (1 - depth) * (OCEAN.length - 1);
+    const i = Math.min(OCEAN.length - 2, Math.floor(k));
+    return out.copy(OCEAN[i]).lerp(OCEAN[i + 1], k - i);
+  }
+  const h = n - SEA;
+  const dry = fbm3(d.x * 3.4 + 9, d.y * 3.4, d.z * 3.4 + 2, 3);
+  if (h < 0.03) return out.copy(LAND.sand);
+  if (h > 0.2 || lat > 0.8) return out.copy(h > 0.27 || lat > 0.8 ? LAND.snow : LAND.rock);
+  return out.copy(dry > 0.56 ? LAND.dry : dry > 0.42 ? LAND.grass : LAND.forest);
+}
+
 /* ───────────────────────── Planet ───────────────────────── */
 
 export function createPlanet(scene, clearings) {
+  islands = [...clearings.map((c) => ({ dir: c.dir, radius: c.radius + 7 })), { dir: new THREE.Vector3(0, 1, 0), radius: 15 }];
   const geo = new THREE.IcosahedronGeometry(1, 28);
   const pos = geo.attributes.position;
   const v = new THREE.Vector3();
@@ -37,7 +82,6 @@ export function createPlanet(scene, clearings) {
   // flat-shaded face colours: dark terrain, teal "pads" around landmarks
   const colors = new Float32Array(pos.count * 3);
   const rand = rng(42);
-  const ground = ['#2a3b80', '#25347a', '#30438e', '#2d3083'].map((c) => new THREE.Color(c));
   const pad = ['#1a6a8a', '#1f7896'].map((c) => new THREE.Color(c));
   const c = new THREE.Color();
   const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), ctr = new THREE.Vector3();
@@ -46,8 +90,8 @@ export function createPlanet(scene, clearings) {
     b.fromBufferAttribute(pos, i + 1);
     d.fromBufferAttribute(pos, i + 2);
     ctr.copy(a).add(b).add(d).normalize();
-    c.copy(ground[Math.floor(rand() * ground.length)]);
-    c.offsetHSL(0, 0, heightAt(ctr) * 0.08);
+    earthColor(ctr, c);
+    c.offsetHSL(0, (rand() - 0.5) * 0.04, (rand() - 0.5) * 0.07 + heightAt(ctr) * 0.05);
     for (const cl of clearings) {
       if (ctr.distanceTo(cl.dir) * R < cl.radius + (rand() - 0.5) * 0.8) {
         c.copy(pad[Math.floor(rand() * pad.length)]);
@@ -91,9 +135,50 @@ export function createPlanet(scene, clearings) {
   mesh.receiveShadow = true;
   scene.add(mesh);
 
+  // drifting clouds high above the land, and a thin blue atmosphere glow around the whole planet
+  const cc = document.createElement('canvas');
+  cc.width = 512;
+  cc.height = 256;
+  const cctx = cc.getContext('2d');
+  const cimg = cctx.createImageData(512, 256);
+  for (let y = 0; y < 256; y++) {
+    const lat = (y / 256 - 0.5) * Math.PI;
+    for (let x = 0; x < 512; x++) {
+      const lon = (x / 512) * Math.PI * 2;
+      const n = fbm3(Math.cos(lat) * Math.cos(lon) * 2.6 + 20, Math.sin(lat) * 2.6, Math.cos(lat) * Math.sin(lon) * 2.6, 5);
+      const a = Math.max(0, Math.min(1, (n - 0.5) * 4));
+      const i = (y * 512 + x) * 4;
+      cimg.data[i] = cimg.data[i + 1] = cimg.data[i + 2] = 255;
+      cimg.data[i + 3] = a * 190;
+    }
+  }
+  cctx.putImageData(cimg, 0, 0);
+  const cloudTex = new THREE.CanvasTexture(cc);
+  cloudTex.colorSpace = THREE.SRGBColorSpace;
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(R + 13, 48, 32),
+    new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, opacity: 0.7, depthWrite: false, color: '#dff3ff' }),
+  );
+  scene.add(clouds);
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.08, 48, 32),
+    new THREE.ShaderMaterial({
+      uniforms: { c: { value: new THREE.Color('#3aa0ff') } },
+      vertexShader: 'varying vec3 n; varying vec3 v; void main(){ n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float f = pow(1.0 - abs(dot(n, v)), 3.2); gl_FragColor = vec4(c * f * 1.6, f * 0.9); }',
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  scene.add(glow);
+
   return {
     mesh,
-    update: (t) => (uniforms.uTime.value = t),
+    update: (t) => {
+      uniforms.uTime.value = t;
+      clouds.rotation.y = t * 0.012;
+    },
     /** recolour the neon grid (line) and the travelling scan wave */
     setColors(line, wave) {
       uniforms.uLine.value.set(line);
@@ -107,6 +192,7 @@ export function createPlanet(scene, clearings) {
 export function scatterProps(scene, clearings, obstacles, seed = 7) {
   const rand = rng(seed);
   const free = (d, padding) =>
+    isLand(d) &&
     clearings.every((c) => d.distanceTo(c.dir) * R > c.radius + padding) &&
     obstacles.every((o) => d.distanceTo(o.dir) * R > o.radius + padding);
 
@@ -186,7 +272,7 @@ export function scatterProps(scene, clearings, obstacles, seed = 7) {
   const col = new THREE.Color();
   for (let i = 0; i < count; ) {
     const d = randomDir(rand);
-    if (!clearings.every((cl) => d.distanceTo(cl.dir) * R > cl.radius)) continue;
+    if (!isLand(d) || !clearings.every((cl) => d.distanceTo(cl.dir) * R > cl.radius)) continue;
     placeOnSurface(dummy, d, { lift: 0.08 + rand() * 0.15, spin: rand() * 6 });
     dummy.scale.setScalar(0.5 + rand() * 1.2);
     dummy.updateMatrix();

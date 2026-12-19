@@ -46,7 +46,7 @@ export function sectionContent(id) {
         html: `<p>${profile.tagline}</p>
           <p class="muted">Drive to the glowing rings to open each section. Push the data cores around, and if you're
           curious, there's a flag hidden at the south pole.</p>
-          ${profile.status ? `<p class="status">● ${profile.status}</p>` : ''}`,
+          ${profile.location ? `<p class="status">● ${profile.location}</p>` : ''}`,
       };
     case 'about':
       return {
@@ -148,7 +148,7 @@ function buildClassic() {
       <p class="kicker">${profile.role}</p>
       <h1>${profile.name}</h1>
       <p>${profile.tagline}</p>
-      ${profile.status ? `<p class="status">● ${profile.status}</p>` : ''}
+      ${profile.location ? `<p class="status">● ${profile.location}</p>` : ''}
     </header>
     ${photoCard()}
     ${sec('about')}
@@ -257,6 +257,18 @@ export function initUI({ onStart, onTeleport, onReset, onDismiss }) {
   robotBtn.className = 'alt';
   robotBtn.onclick = () => (location.href = './robot.html');
   nav.appendChild(robotBtn);
+  const spaceBtn = document.createElement('button');
+  spaceBtn.innerHTML = '<span class="num">🚀</span>Space flight';
+  spaceBtn.title = 'Fly a ship to every planet';
+  spaceBtn.className = 'alt';
+  spaceBtn.onclick = () => (location.href = './space.html');
+  nav.appendChild(spaceBtn);
+  const driveBtn = document.createElement('button');
+  driveBtn.innerHTML = '<span class="num">🛣</span>Long drive';
+  driveBtn.title = 'Take the 520d for a long drive on the motorway';
+  driveBtn.className = 'alt';
+  driveBtn.onclick = () => (location.href = './drive.html');
+  nav.appendChild(driveBtn);
   $('#menu-btn').onclick = () => document.body.classList.toggle('menu-open');
 
   // tour order used by the panel's prev / next

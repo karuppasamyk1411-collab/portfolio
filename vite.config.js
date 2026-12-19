@@ -25,6 +25,8 @@ export default defineConfig(({ command, mode }) => {
           main: resolve(__dirname, 'index.html'), // professional portfolio
           world: resolve(__dirname, 'world.html'), // interactive 3D driving world
           robot: resolve(__dirname, 'robot.html'), // Mr. Robot fan world: walk around the hideout
+          space: resolve(__dirname, 'space.html'), // space flight: fly to every planet with NOVA
+          drive: resolve(__dirname, 'drive.html'), // long drive: the 520d on a night motorway with traffic
         },
       },
     },

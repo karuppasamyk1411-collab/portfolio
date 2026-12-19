@@ -753,3 +753,7 @@ main { max-width: calc(var(--max) + 48px); margin: 0 auto; padding: 0 24px; }
 @media (max-width: 640px) { .picker-grid { grid-template-columns: 1fr; } .world-picker { padding: 20px 16px; } }
 :root[data-theme='root'] .world-picker, :root[data-theme='root'] .picker-card, :root[data-theme='root'] .picker-close { border-radius: 0; }
 
+
+/* the space-flight card has no screenshot, so it gets a neon starfield of its own; the odd card runs the full width */
+.picker-art { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; font-size: 56px; background: radial-gradient(circle at 70% 30%, rgba(255, 43, 214, 0.45), transparent 45%), radial-gradient(circle at 25% 70%, rgba(0, 229, 255, 0.4), transparent 50%), #040612; }
+@media (min-width: 641px) { .picker-card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; } .picker-card:last-child:nth-child(odd) .picker-art { width: 38%; aspect-ratio: auto; flex: none; } }

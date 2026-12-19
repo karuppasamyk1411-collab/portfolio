@@ -33,54 +33,45 @@ export function createRover(scene) {
     return mesh;
   };
 
-  /* ── angular steel pickup (wedge profile extruded across the width) ── */
-  const steel = new THREE.MeshStandardMaterial({ color: '#c3c8d0', roughness: 0.32, metalness: 0.85, flatShading: true });
-  const WIDTH = 1.56;
-  // side profile in (z forward, y up): nose → hood edge → roof peak → long "sail" slope → tail
+  /* ── Samy's car: a long-hood executive saloon (a 520d-style four-door), in metallic grey ── */
+  const steel = new THREE.MeshStandardMaterial({ color: '#5d6a7c', roughness: 0.26, metalness: 0.8, flatShading: true });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#e6ebf2', roughness: 0.18, metalness: 1 });
+  const WIDTH = 1.62;
+  // side profile in (z forward, y up), extruded across the width
   const extrudeSide = (pts, width, material, edgeColor) => {
     const shape = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
     const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
     geo.translate(0, 0, -width / 2);
-    geo.rotateY(-Math.PI / 2); // shape's x (forward) → world +z, extrusion → across x
+    geo.rotateY(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, material);
     if (edgeColor) {
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color: new THREE.Color(edgeColor).multiplyScalar(1.6), toneMapped: false, transparent: true, opacity: 0.55 })));
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color: new THREE.Color(edgeColor).multiplyScalar(1.6), toneMapped: false, transparent: true, opacity: 0.4 })));
     }
     body.add(mesh);
     return mesh;
   };
-  const PEAK = [-0.1, 1.7];
-  const HOOD = [1.42, 0.86];
-  const TAIL = [-1.55, 1.05];
-  const roofY = (z) => HOOD[1] + ((HOOD[0] - z) * (PEAK[1] - HOOD[1])) / (HOOD[0] - PEAK[0]);
-  const sailY = (z) => PEAK[1] - ((PEAK[0] - z) * (PEAK[1] - TAIL[1])) / (PEAK[0] - TAIL[0]);
-  const WF = 1.05; // windshield starts here (z)
-  const WR = -0.8; // rear window ends here (z)
-  const BELT = 1.04; // window line height
-  // steel lower body + the sail behind the cabin
-  extrudeSide(
-    [[1.55, 0.38], [1.6, 0.66], HOOD, [WF, roofY(WF)], [WF, BELT], [WR, BELT], [WR, sailY(WR)], TAIL, [-1.6, 0.38]],
-    WIDTH,
-    steel,
-    NEON.cyan,
-  );
-  // tinted glass cabin on top (see-through so the driver shows)
+  const HOOD = [1.55, 0.84];
+  const TAIL = [-1.62, 1.0];
+  const BELT = 0.98;
+  // body: bumper, long bonnet, belt line, short boot
+  extrudeSide([[1.62, 0.4], [1.68, 0.6], [1.6, 0.8], HOOD, [0.9, 0.97], [0.9, BELT], [-1.0, BELT], [-1.45, 1.04], TAIL, [-1.68, 0.7], [-1.62, 0.4]], WIDTH, steel, NEON.cyan);
+  // tinted glasshouse (see-through so the driver shows) and the roof panel
   const tint = new THREE.MeshStandardMaterial({
     color: '#0b1730', roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.5, depthWrite: false,
-    emissive: NEON.cyan, emissiveIntensity: 0.12, flatShading: true, side: THREE.DoubleSide,
+    emissive: NEON.cyan, emissiveIntensity: 0.1, flatShading: true, side: THREE.DoubleSide,
   });
-  const cabin = extrudeSide([[WF, BELT], [WF, roofY(WF)], PEAK, [WR, sailY(WR)], [WR, BELT]], WIDTH - 0.04, tint, '#cfe8ff');
+  const cabin = extrudeSide([[0.9, BELT], [0.3, 1.42], [-0.55, 1.42], [-1.02, BELT]], WIDTH - 0.1, tint, '#cfe8ff');
   cabin.renderOrder = 2;
-  // thin steel roof spine + pillars keep the silhouette crisp
-  extrudeSide([[0.35, roofY(0.35) - 0.02], [0.35, roofY(0.35) + 0.03], PEAK.map((v, i) => v + (i ? 0.03 : 0)), [-0.45, sailY(-0.45) + 0.03], [-0.45, sailY(-0.45) - 0.02], [PEAK[0], PEAK[1] - 0.02]], WIDTH + 0.01, steel);
+  extrudeSide([[0.34, 1.4], [0.34, 1.46], [-0.58, 1.46], [-0.6, 1.4]], WIDTH - 0.06, steel);
+  for (const s of [-1, 1]) box(0.02, 0.03, 1.95, chrome, s * (WIDTH / 2 + 0.02), BELT + 0.02, -0.05); // chrome window line
 
   // black trapezoid wheel arches
   const archMat = new THREE.MeshStandardMaterial({ color: '#111318', roughness: 0.9, flatShading: true });
   for (const zc of [1.0, -1.0]) {
     for (const s of [-1, 1]) {
       const shape = new THREE.Shape([
-        new THREE.Vector2(zc - 0.62, 0.36), new THREE.Vector2(zc - 0.42, 0.98),
-        new THREE.Vector2(zc + 0.42, 0.98), new THREE.Vector2(zc + 0.62, 0.36),
+        new THREE.Vector2(zc - 0.62, 0.36), new THREE.Vector2(zc - 0.42, 0.82),
+        new THREE.Vector2(zc + 0.42, 0.82), new THREE.Vector2(zc + 0.62, 0.36),
       ]);
       const g = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
       g.rotateY(-Math.PI / 2);
@@ -92,12 +83,32 @@ export function createRover(scene) {
   // lower trim / skirt
   box(WIDTH + 0.04, 0.1, 3.0, archMat, 0, 0.42, 0);
 
-  // full-width light bars
+  // slim LED headlights, twin-kidney grille, L-shaped tail lights and the 520d badge
   const head = glowMat('#e8fbff', 4);
   const tail = glowMat('#ff2b4f', 4);
-  const frontBar = box(WIDTH * 0.96, 0.035, 0.04, head, 0, HOOD[1] - 0.02, HOOD[0] + 0.03);
-  frontBar.rotation.x = -0.4;
-  box(WIDTH * 0.96, 0.04, 0.04, tail, 0, TAIL[1] - 0.04, TAIL[0] - 0.03);
+  const grille = new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.6 });
+  for (const s of [-1, 1]) {
+    box(0.44, 0.07, 0.05, head, s * 0.55, 0.79, HOOD[0] + 0.06);
+    box(0.34, 0.06, 0.05, tail, s * 0.5, 0.93, TAIL[0] - 0.05);
+    box(0.06, 0.17, 0.05, tail, s * 0.68, 0.87, TAIL[0] - 0.05);
+    box(0.3, 0.2, 0.05, grille, s * 0.17, 0.64, 1.69);
+    box(0.34, 0.24, 0.03, chrome, s * 0.17, 0.64, 1.665);
+    box(0.14, 0.09, 0.12, steel, s * (WIDTH / 2 + 0.08), 1.02, 0.82); // mirrors
+  }
+  const badgeCanvas = document.createElement('canvas');
+  badgeCanvas.width = 128;
+  badgeCanvas.height = 32;
+  const bctx = badgeCanvas.getContext('2d');
+  bctx.font = '700 26px "Space Grotesk", sans-serif';
+  bctx.fillStyle = '#eef3f8';
+  bctx.textBaseline = 'middle';
+  bctx.fillText('520d', 6, 17);
+  const badgeTex = new THREE.CanvasTexture(badgeCanvas);
+  badgeTex.colorSpace = THREE.SRGBColorSpace;
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.08), new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true }));
+  badge.position.set(-0.45, 0.82, TAIL[0] - 0.08);
+  badge.rotation.y = Math.PI;
+  body.add(badge);
   // neon underbody accent
   box(0.04, 0.04, 2.6, glowMat(NEON.cyan, 3), WIDTH / 2 + 0.03, 0.47, 0);
   box(0.04, 0.04, 2.6, glowMat(NEON.cyan, 3), -WIDTH / 2 - 0.03, 0.47, 0);
@@ -132,8 +143,8 @@ export function createRover(scene) {
   const lensMat = new THREE.MeshStandardMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.5 });
 
   const driver = new THREE.Group();
-  driver.position.set(0, 0.62, -0.2);
-  driver.scale.setScalar(0.92);
+  driver.position.set(0, 0.5, -0.2);
+  driver.scale.setScalar(0.84);
   body.add(driver);
 
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.56, 0.28), shirt);

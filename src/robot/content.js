@@ -9,7 +9,7 @@ const SECTIONS = {
   welcome: () => ({
     kicker: '$ cat hello_friend.txt',
     title: `Hello, friend. I'm ${profile.name}`,
-    html: `<p><strong>${profile.role}</strong></p><p>${profile.tagline}</p>${profile.status ? `<p>● ${profile.status}</p>` : ''}
+    html: `<p><strong>${profile.role}</strong></p><p>${profile.tagline}</p>${profile.location ? `<p>● ${profile.location}</p>` : ''}
       <p>This is my apartment, high above the city. Walk in through the door and explore the rooms, or pick a place below and watch me walk there.</p>
       <p>One room is hidden. Curious people find it.</p>${credit}`,
   }),
