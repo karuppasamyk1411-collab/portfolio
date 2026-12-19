@@ -11,3 +11,6 @@ public/og.jpg
 public/wazuh/
 public/voice/
 .admin-auth.json
+
+# Cloudflare deploy cache
+.wrangler/
