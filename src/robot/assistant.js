@@ -120,6 +120,7 @@ const LINES = {
   secret: "Wait, you actually found it? Okay, I'm impressed.",
   'tour-start': `Okay ${first}, take my hand. I'll show you around.`,
   'tour-end': "And that's the tour. Stay as long as you like.",
+  'tour-stay': `Stay with me, ${first}. I'll lead the way. Tap Stop the tour whenever you want to explore on your own.`,
 };
 
 const QUESTIONS = [

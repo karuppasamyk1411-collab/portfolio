@@ -60,6 +60,108 @@ export function brickTexture(repeatX, repeatY) {
   return tex;
 }
 
+const hash = (a, b) => {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+/** real-looking brick: every brick its own shade, chipped edges, soot running down from the top, plus a height map for relief */
+export function brickMaps(repeatX, repeatY) {
+  const W = 1024;
+  const H = 512;
+  const BW = 128;
+  const BH = 64;
+  const color = canvasTexture(W, H, (ctx) => {
+    ctx.fillStyle = '#100809'; // mortar
+    ctx.fillRect(0, 0, W, H);
+    for (let row = 0; row < H / BH; row++) {
+      for (let x = row % 2 ? -BW / 2 : 0; x < W; x += BW) {
+        const v = hash(x / BW + 7, row);
+        const w = hash(row, x / BW);
+        ctx.fillStyle = `rgb(${Math.round(70 + v * 44)}, ${Math.round(30 + v * 18 - w * 6)}, ${Math.round(28 + v * 14 - w * 6)})`;
+        ctx.fillRect(x + 4, row * BH + 4, BW - 8, BH - 8);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)'; // worn, chipped edge
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 5.5, row * BH + 5.5, BW - 11, BH - 11);
+        if (w > 0.8) {
+          ctx.fillStyle = 'rgba(20, 8, 8, 0.45)'; // a darker, older brick
+          ctx.fillRect(x + 4, row * BH + 4, BW - 8, BH - 8);
+        }
+      }
+    }
+    for (let i = 0; i < 46; i++) {
+      // soot and damp streaks running down the wall
+      const x = hash(i, 3) * W;
+      const length = 80 + hash(i, 9) * 330;
+      const g = ctx.createLinearGradient(0, 0, 0, length);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.4)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, 5 + hash(i, 5) * 22, length);
+    }
+  });
+  speckle(color.image.getContext('2d'), W, H, 9000);
+  const bump = new THREE.CanvasTexture(
+    (() => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1c1c1c';
+      ctx.fillRect(0, 0, W, H);
+      for (let row = 0; row < H / BH; row++) {
+        for (let x = row % 2 ? -BW / 2 : 0; x < W; x += BW) {
+          const v = 150 + Math.round(hash(x / BW, row + 2) * 80);
+          ctx.fillStyle = `rgb(${v}, ${v}, ${v})`;
+          ctx.fillRect(x + 4, row * BH + 4, BW - 8, BH - 8);
+        }
+      }
+      speckle(ctx, W, H, 12000);
+      return c;
+    })(),
+  );
+  for (const tex of [color, bump]) {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.anisotropy = 8;
+  }
+  return { map: color, bump };
+}
+
+/** wet street: dark asphalt with shallow puddles that mirror the neon (low roughness there, rough elsewhere) */
+export function wetStreet() {
+  const size = 512;
+  const color = canvasTexture(size, size, (ctx, w, h) => {
+    ctx.fillStyle = '#101116';
+    ctx.fillRect(0, 0, w, h);
+    speckle(ctx, w, h, 14000);
+  });
+  const rough = document.createElement('canvas');
+  rough.width = rough.height = size;
+  const r = rough.getContext('2d');
+  r.fillStyle = 'rgb(205, 205, 205)'; // mostly rough
+  r.fillRect(0, 0, size, size);
+  speckle(r, size, size, 9000);
+  for (let i = 0; i < 26; i++) {
+    const x = hash(i, 1) * size;
+    const y = hash(i, 2) * size;
+    const radius = 24 + hash(i, 3) * 70;
+    const g = r.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, 'rgb(14, 14, 14)'); // a puddle: nearly a mirror
+    g.addColorStop(0.7, 'rgb(40, 40, 40)');
+    g.addColorStop(1, 'rgba(205, 205, 205, 0)');
+    r.fillStyle = g;
+    r.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  const roughnessMap = new THREE.CanvasTexture(rough);
+  for (const tex of [color, roughnessMap]) {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(7, 7);
+    tex.anisotropy = 8;
+  }
+  return new THREE.MeshStandardMaterial({ map: color, roughnessMap, roughness: 1, metalness: 0.45, emissive: '#101116', emissiveIntensity: 0.05 });
+}
+
 /** grain and grime so flat colours look like a real surface (same pattern on every visit) */
 function speckle(ctx, w, h, count) {
   for (let i = 0; i < count; i++) {

@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { createDefense } from './defense.js';
+import { addRealism } from './realism.js';
 import { createMinimap } from './minimap.js';
 import { createRoads } from './roads.js';
 
@@ -98,6 +99,7 @@ async function main() {
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.45, 0.96);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  addRealism({ renderer, scene, camera, composer, phone: matchMedia('(pointer: coarse)').matches, horizon: ROOT ? '#00265a' : '#3d3fb0', reflections: 0.3 });
   const glitch = new ShaderPass(GlitchShader);
   composer.addPass(glitch);
   let glitchAmt = 0;

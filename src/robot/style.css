@@ -120,7 +120,11 @@ body.asleep::before { opacity: 0.42; }
 #nova-asks button { font-size: 11px; padding: 4px 8px; cursor: pointer; background: rgba(127, 233, 255, 0.08); border: 1px solid rgba(127, 233, 255, 0.3); }
 #nova-asks button:hover { background: rgba(127, 233, 255, 0.22); }
 #nova.closed { width: auto; }
-#nova.closed #nova-line, #nova.closed #nova-asks, #nova.closed span, #nova.closed #nova-voice { display: none; }
+#nova.closed #nova-line, #nova.closed #nova-asks, #nova.closed span, #nova.closed #nova-voice, #nova.closed #nova-steps { display: none; }
+#tour.nudge { animation: tour-nudge 0.7s ease-in-out 2; }
+@keyframes tour-nudge { 50% { transform: translateX(-50%) scale(1.12); box-shadow: 0 0 30px rgba(127, 233, 255, 0.9); } }
+@media (max-width: 720px) { @keyframes tour-nudge { 50% { transform: scale(1.12); box-shadow: 0 0 30px rgba(127, 233, 255, 0.9); } } }
+@media (prefers-reduced-motion: reduce) { #tour.nudge { animation: none; box-shadow: 0 0 30px rgba(127, 233, 255, 0.9); } }
 #views { max-width: calc(100% - 24px); }
 /* quick fade when riding the lift */
 #fade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: 0; }

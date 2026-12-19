@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { makeLabel } from '../utils.js';
 import { profile, skills, projects } from '../data.js';
 import {
-  RED, DARK_METAL, block, flat, basic, solid, glow, canvasTexture, brickTexture,
+  RED, DARK_METAL, block, flat, basic, solid, glow, canvasTexture, brickMaps, wetStreet,
   signTexture, arcadeSignTexture, maskTexture, posterTexture, terminal, hacker,
 } from './art.js';
 import { buildBedroom, buildCity } from './bedroom.js';
@@ -63,8 +63,8 @@ const tiled = (draw, tileW, tileH, glowAmount = 0.035, roughness = 0.88) => {
   };
 };
 const brickStyle = (length, height = HEIGHT) => {
-  const map = brickTexture(length / 4, height / 2);
-  return new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.04, roughness: 0.95 });
+  const { map, bump } = brickMaps(length / 4, height / 2);
+  return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.4, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.04, roughness: 0.92 });
 };
 const panels = (fill, edge, stripe) =>
   tiled((ctx, w, h) => {
@@ -254,7 +254,7 @@ export function buildHouse(scene, { reducedMotion }) {
   label('BALCONY', 16, 3.35, -16.5, '#00e5ff', 0.28);
 
   /* ───────── outside ───────── */
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), solid('#0b0c10', 0.05));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), wetStreet());
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.03;
   add(ground);

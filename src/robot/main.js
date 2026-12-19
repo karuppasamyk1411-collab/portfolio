@@ -7,6 +7,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import './style.css';
 import { buildHouse, roomAt, ROOMS, ROOM_LIGHTS, WAYPOINTS, HEIGHT, ROOF, LIFT } from './house.js';
 import { createAssistant } from './assistant.js';
+import { createFootsteps } from './footsteps.js';
+import { addRealism } from '../realism.js';
 import { createPerson } from './person.js';
 import { STATIONS, buildStations } from './stations.js';
 import { contentFor } from './content.js';
@@ -102,6 +104,7 @@ async function main() {
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.62, 0.55, 0.85));
   composer.addPass(new OutputPass());
+  addRealism({ renderer, scene, camera, composer, phone, horizon: '#b3571f', reflections: 0.4 });
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
@@ -422,11 +425,31 @@ async function main() {
     return Math.hypot(pos.x - x, pos.z - z);
   }
 
+  /** on the tour NOVA leads: walking or running keys are ignored, so tell the visitor how to take over */
+  let nagAt = -99;
+  function nagTour() {
+    const now = performance.now() / 1000;
+    if (now - nagAt < 12) return;
+    nagAt = now;
+    tourButton.classList.add('nudge');
+    tourButton.textContent = '✋ Stop the tour to walk yourself';
+    setTimeout(() => {
+      tourButton.classList.remove('nudge');
+      if (tour) tourButton.textContent = '✋ Stop the tour';
+    }, 2600);
+    if (!nova.talking) nova.say('tour-stay');
+  }
+
   function walk(dt) {
     camYaw += ((held.has('turnLeft') ? 1 : 0) - (held.has('turnRight') ? 1 : 0)) * dt * 2.2;
     const speed = held.has('run') ? 5.6 : 3.2;
-    const ahead = (held.has('forward') ? 1 : 0) - (held.has('back') ? 1 : 0);
-    const side = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    let ahead = (held.has('forward') ? 1 : 0) - (held.has('back') ? 1 : 0);
+    let side = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    if (tour && (ahead || side || held.has('run'))) {
+      nagTour();
+      ahead = 0;
+      side = 0;
+    }
 
     if (posedAt) {
       if (!ahead && !side) return 0;
@@ -554,6 +577,20 @@ async function main() {
   checkPlace();
   setTimeout(() => $('#hint').classList.add('fade'), 9000);
 
+  const steps = createFootsteps();
+  let lastStride = 0;
+  const stepsButton = $('#nova-steps');
+  const showSteps = () => {
+    stepsButton.textContent = steps.on ? '👣 steps on' : '👣 steps off';
+    stepsButton.setAttribute('aria-pressed', String(steps.on));
+  };
+  stepsButton.onclick = () => {
+    steps.setOn(!steps.on);
+    showSteps();
+    stepsButton.blur(); // so the walking keys are not swallowed by the button
+  };
+  showSteps();
+
   const clock = new THREE.Clock();
   let t = 0;
   renderer.setAnimationLoop(() => {
@@ -563,6 +600,12 @@ async function main() {
     stillFor = speed < 0.2 ? stillFor + dt : 0;
     person.group.rotation.y = heading;
     person.animate(dt, speed, t, !!tour);
+    // a footstep each time a foot comes down, in time with the legs
+    const strideNo = Math.floor(person.phase / Math.PI);
+    if (strideNo !== lastStride) {
+      lastStride = strideNo;
+      if (speed > 0.6 && !posedAt) steps.step({ run: Math.min(1, Math.max(0, (speed - 3.5) / 2)), hard: level === 1 || !roomAt(pos.x, pos.z) });
+    }
     checkPlace();
     // she speaks once you are in the place and standing still, not while you walk through it
     if (current && current !== announced && stillFor > 0.5 && !posedAt) {
