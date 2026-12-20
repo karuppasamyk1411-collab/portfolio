@@ -64,9 +64,11 @@ export function createRoads(scene, links) {
   const edges = { pos: [], idx: [] };
   const dashes = { pos: [], idx: [] };
   const samples = [];
+  const paths = []; // every road's points, for the traffic to follow
 
   for (const l of links) {
     const pts = arcPoints(l.from, l.to, l.trimStart ?? 0, l.trimEnd ?? 0);
+    paths.push(pts);
     ribbon(pts, -WIDTH / 2, WIDTH / 2, asphalt.pos, asphalt.idx, LIFT);
     ribbon(pts, -WIDTH / 2, -WIDTH / 2 + 0.1, edges.pos, edges.idx, LIFT + 0.01);
     ribbon(pts, WIDTH / 2 - 0.1, WIDTH / 2, edges.pos, edges.idx, LIFT + 0.01);
@@ -94,5 +96,5 @@ export function createRoads(scene, links) {
     new THREE.MeshBasicMaterial({ color: new THREE.Color(NEON.amber).multiplyScalar(1.3), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   );
   scene.add(road, edgeMesh, dashMesh);
-  return { samples };
+  return { samples, paths };
 }

@@ -263,12 +263,6 @@ export function initUI({ onStart, onTeleport, onReset, onDismiss }) {
   spaceBtn.className = 'alt';
   spaceBtn.onclick = () => (location.href = './space.html');
   nav.appendChild(spaceBtn);
-  const driveBtn = document.createElement('button');
-  driveBtn.innerHTML = '<span class="num">🛣</span>Long drive';
-  driveBtn.title = 'Take the 520d for a long drive on the motorway';
-  driveBtn.className = 'alt';
-  driveBtn.onclick = () => (location.href = './drive.html');
-  nav.appendChild(driveBtn);
   $('#menu-btn').onclick = () => document.body.classList.toggle('menu-open');
 
   // tour order used by the panel's prev / next

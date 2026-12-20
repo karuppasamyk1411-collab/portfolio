@@ -388,7 +388,7 @@ export function createRover(scene) {
   function update(dt, input, obstacles) {
     time += dt;
     const prevSpeed = state.speed;
-    const max = input.boost ? 21 : 13;
+    const max = input.boost ? 30 : 18;
 
     // driver hops out after parking at a destination; pressing drive brings them back in first
     const wantsDrive = !!input.throttle || !!input.jump;

@@ -39,6 +39,7 @@ import { createPlanet, scatterProps, createSky, createOrbs } from './planet.js';
 import { createRover, START, START_FWD } from './rover.js';
 import { createRocket } from './rocket.js';
 import { createHome } from './home.js';
+import { createEarthTraffic } from './earthTraffic.js';
 import { createLandmarks } from './landmarks.js';
 import { initUI } from './ui.js';
 
@@ -136,6 +137,10 @@ async function main() {
   const orbs = createOrbs(scene, obstacles);
   const rover = createRover(scene);
   createHome(scene, obstacles); // Samy's private spot in Newcastle upon Tyne, by the start
+  const traffic = createEarthTraffic(scene, roads.paths);
+  const speedo = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'speedo', innerHTML: '<b>0</b><span>km/h</span><small>520d</small>' }));
+  const speedoValue = speedo.querySelector('b');
+  let bumpTimer = 0;
 
   /* ── the rocket on the launch pad: drive up to it and fly out to the other planets ── */
   const rocket = createRocket(scene, walk(START, START_FWD.clone().applyAxisAngle(START, -0.7), 22), { reducedMotion });
@@ -158,7 +163,7 @@ async function main() {
   });
 
   /* ── camera rig ── */
-  const cam = { up: START.clone(), fwd: START_FWD.clone(), yaw: 0, dist: 11 };
+  const cam = { up: START.clone(), fwd: START_FWD.clone(), yaw: 0, dist: 8 }; // close behind the car
   const lookCur = new THREE.Vector3(0, 4, 0);
   const _target = new THREE.Vector3();
   const _desired = new THREE.Vector3();
@@ -374,6 +379,14 @@ async function main() {
       const input = ui.getInput();
       input.atDestination = !!current && current.id !== 'welcome'; // driver hops out at landmarks
       if (!rocket.launching) rover.update(dt, input, obstacles);
+      // traffic on the roads: a knock slows you right down
+      if (traffic.update(dt, rover.state) && bumpTimer <= 0) {
+        rover.state.speed *= 0.25;
+        bumpTimer = 0.8;
+        kick(0.5);
+      }
+      bumpTimer -= dt;
+      speedoValue.textContent = Math.round(Math.abs(rover.state.speed) * 9);
       nearRocket = !rocket.launching && rover.state.pos.distanceTo(rocket.dir) * R < 14;
       launchBtn.hidden = !nearRocket;
       updateCamera(dt);

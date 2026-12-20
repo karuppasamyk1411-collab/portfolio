@@ -519,3 +519,10 @@ body.playing #hint.fade { opacity: 0; }
 #launch-fade { position: fixed; inset: 0; z-index: 9; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.7s ease; }
 #launch-fade.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #launch-btn { animation: none; } }
+
+/* the 520d's speedometer on My Earth */
+#speedo { position: fixed; z-index: 5; right: 18px; bottom: 96px; display: none; align-items: baseline; gap: 6px; padding: 8px 14px; background: rgba(4, 10, 22, 0.8); border: 1px solid rgba(0, 229, 255, 0.45); box-shadow: 0 0 18px rgba(0, 229, 255, 0.2); font-family: 'JetBrains Mono', monospace; color: #dff9ff; }
+body.playing #speedo { display: flex; }
+#speedo b { font: 700 34px/1 'Space Grotesk', sans-serif; color: #00e5ff; min-width: 3ch; text-align: right; }
+#speedo span { font-size: 11px; color: #7fa3b0; letter-spacing: 0.12em; }
+#speedo small { margin-left: 6px; font-size: 11px; color: #ff2bd6; letter-spacing: 0.1em; }
