@@ -360,8 +360,8 @@ initWorldTour({
 const WORLDS = [
   {
     href: 'world.html',
-    title: 'My Earth',
-    text: 'Drive a neon rover around my own planet, where every landmark is part of this CV. A rocket on the launch pad flies you out to space.',
+    title: 'Newcastle upon Tyne',
+    text: 'Drive my car round Newcastle upon Tyne, where every square is part of this CV. My apartment is at home, and the space station flies you out to space.',
     img: 'world-preview.jpg',
     alt: 'A neon car driving on a cyber planet',
   },

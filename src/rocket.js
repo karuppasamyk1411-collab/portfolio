@@ -2,9 +2,12 @@
 import * as THREE from 'three';
 import { placeOnSurface, makeLabel, NEON } from './utils.js';
 
-export function createRocket(scene, dir, { reducedMotion = false } = {}) {
+export function createRocket(scene, dir, { reducedMotion = false, flat = null, scale = 1 } = {}) {
   const root = new THREE.Group();
-  placeOnSurface(root, dir);
+  // on the round planet it stands on the surface; in a flat world, `flat` gives its { x, z }
+  if (flat) root.position.set(flat.x, 0, flat.z);
+  else placeOnSurface(root, dir);
+  root.scale.setScalar(scale);
   const ship = new THREE.Group(); // the part that flies away
   root.add(ship);
 

@@ -18,7 +18,7 @@ export const SOLAR = [
   },
   {
     id: 'earth', name: 'Earth', radius: 11, dist: 290, angle: 2.7, kind: 'earth', palette: ['#0b2f6b', '#2f7a4a', '#d8e8f0'], neon: NEON.cyan, home: true, portal: 'world.html?play',
-    fact: "Earth. This is home: Samy's own cyber planet is down there, with his whole portfolio. Press E to go inside, or visit the little planets around it first.",
+    fact: "Earth. This is home: Newcastle upon Tyne is down there, with Samy's whole portfolio. Press E to go inside, or visit the little planets around it first.",
     arrive: 'Earth. Green hills and clear air.',
     surface: { sky: ['#061a3a', '#2a7fb8'], ground: ['#0f3a2a', '#2f7a4a', '#8bd17c'], amp: 20, crystals: 60, grid: NEON.green, fog: '#1c4a78', fogNear: 50, fogFar: 480, sun: '#ffffff', sunSize: 1, gravity: 1 },
   },
@@ -89,7 +89,7 @@ export const planetById = (id) => PLANETS.find((p) => p.id === id);
 /** the bubbles of the multiverse: each is another world on this site (a null url returns to our universe) */
 export const UNIVERSES = [
   { id: 'home', name: 'Home universe', color: '#ffb347', color2: '#ff2bd6', url: null, note: 'Back to our own solar system.' },
-  { id: 'earth', name: 'My Earth', color: '#00e5ff', color2: '#39ff88', url: 'world.html?play', note: "Samy's own planet: a rover, the portfolio landmarks and a launch pad." },
+  { id: 'earth', name: 'Newcastle upon Tyne', color: '#00e5ff', color2: '#39ff88', url: 'world.html?play', note: "Samy's own planet: a rover, the portfolio landmarks and a launch pad." },
   { id: 'robot', name: 'Mr. Robot apartment', color: '#ff2b3d', color2: '#8f7bff', url: 'robot.html', note: 'A walkable hacker apartment in a rainy night city, with NOVA as your guide.' },
   { id: 'rooftop', name: 'Mr. Robot rooftop', color: '#8f7bff', color2: '#00e5ff', url: 'robot.html?at=roof', note: 'The rooftop above the neon city.' },
   { id: 'projects', name: 'Projects universe', color: '#ff2bd6', color2: '#ffb800', url: 'world.html?play#projects', note: "The Projects landmarks on Samy's planet." },

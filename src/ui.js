@@ -44,8 +44,8 @@ export function sectionContent(id) {
         kicker: 'session established',
         title: `Hi, I'm ${profile.name.split(' ')[0]}`,
         html: `<p>${profile.tagline}</p>
-          <p class="muted">Drive to the glowing rings to open each section. Push the data cores around, and if you're
-          curious, there's a flag hidden at the south pole.</p>
+          <p class="muted">Drive round Newcastle to the glowing rings to open each section. My apartment is at home, the space
+          station flies you out of Earth, and if you're curious, there's a flag hidden in the far north-east corner.</p>
           ${profile.location ? `<p class="status">● ${profile.location}</p>` : ''}`,
       };
     case 'about':

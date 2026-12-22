@@ -40,7 +40,7 @@ const build = {
     title: 'Get in touch',
     lines: [profile.openTo, profile.location, ...profile.links.slice(0, 3).map((l) => `${l.label}: ${l.text}`)].filter(Boolean),
   }),
-  home: () => ({ title: 'Home: My Earth', lines: ['Samy’s own planet, with his whole portfolio.', 'Press E to go inside and drive around it.', 'The small planets around it open one section each.'] }),
+  home: () => ({ title: 'Home: Newcastle upon Tyne', lines: ['Samy’s city on the Tyne, with his whole portfolio.', 'Press E to go down and drive around it.', 'The small planets around Earth open one section each.'] }),
   blackhole: () => ({ title: 'Black hole', lines: ['A place where gravity wins.', 'Cross the edge and you fall into another universe.', 'Beyond it: the multiverse, where every world on this site lives.'] }),
   multiverse: () => ({ title: 'The multiverse', lines: UNIVERSES.map((u) => u.name), }),
   sun: () => ({ title: 'Inside the Sun', lines: ['The core of the system, and a good place to think.', ...sentences(about, 1), 'Fly out again whenever you like.'] }),
