@@ -136,7 +136,20 @@ async function main() {
   }
   const orbs = createOrbs(scene, obstacles);
   const rover = createRover(scene);
-  createHome(scene, obstacles); // Samy's private spot in Newcastle upon Tyne, by the start
+  const home = createHome(scene, obstacles); // Samy's private spot in Newcastle upon Tyne, by the start
+  // the house's front door leads into the Mr. Robot apartment
+  const homeBtn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'home-btn', type: 'button', hidden: true, textContent: '🏠 Go inside my apartment  [H]' }));
+  let nearHome = false;
+  const enterHome = () => {
+    if (!nearHome) return;
+    homeBtn.hidden = true;
+    document.querySelector('#launch-fade')?.classList.add('on');
+    setTimeout(() => (location.href = './robot.html'), 650);
+  };
+  homeBtn.onclick = enterHome;
+  addEventListener('keydown', (e) => {
+    if (e.code === 'KeyH' && !e.repeat) enterHome();
+  });
   const traffic = createEarthTraffic(scene, roads.paths);
   const speedo = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'speedo', innerHTML: '<b>0</b><span>km/h</span><small>520d</small>' }));
   const speedoValue = speedo.querySelector('b');
@@ -389,6 +402,8 @@ async function main() {
       speedoValue.textContent = Math.round(Math.abs(rover.state.speed) * 9);
       nearRocket = !rocket.launching && rover.state.pos.distanceTo(rocket.dir) * R < 14;
       launchBtn.hidden = !nearRocket;
+      nearHome = !rocket.launching && rover.state.pos.distanceTo(home.doorDir) * R < 9;
+      homeBtn.hidden = !nearHome || nearRocket;
       updateCamera(dt);
       checkZones();
       updateGuide();

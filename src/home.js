@@ -1,4 +1,5 @@
 // Home: Samy's private spot in Newcastle upon Tyne, right next to where the car starts.
+// The house is the way into the Mr. Robot apartment: drive up to its door to go inside.
 // A gated driveway, a modern house with lit windows, a sign with the city's coordinates,
 // and a green steel arch bridge over a strip of river, as the Tyne has.
 import * as THREE from 'three';
@@ -35,6 +36,9 @@ export function createHome(scene, obstacles) {
   placeOnSurface(house, houseDir, { face: START, lift: -0.1 });
   scene.add(house);
   obstacles.push({ dir: houseDir, radius: 4.2 });
+  const doorSign = makeLabel('MY APARTMENT', { height: 0.5, color: NEON.magenta });
+  doorSign.position.set(0.4, 3.6, 2.5);
+  house.add(doorSign);
 
   /* a gate and low walls either side of the drive, with a PRIVATE sign */
   const gateDir = at(0.95, 10.5);
@@ -87,4 +91,5 @@ export function createHome(scene, obstacles) {
   placeOnSurface(bridge, bridgeDir, { face: START });
   scene.add(bridge);
   for (const s of [-1, 1]) obstacles.push({ dir: walk(bridgeDir, START_FWD.clone().applyAxisAngle(START, 2.3 + Math.PI / 2), s * 8.4), radius: 1.2 });
+  return { doorDir: houseDir };
 }

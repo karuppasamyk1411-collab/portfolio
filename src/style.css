@@ -526,3 +526,6 @@ body.playing #speedo { display: flex; }
 #speedo b { font: 700 34px/1 'Space Grotesk', sans-serif; color: #00e5ff; min-width: 3ch; text-align: right; }
 #speedo span { font-size: 11px; color: #7fa3b0; letter-spacing: 0.12em; }
 #speedo small { margin-left: 6px; font-size: 11px; color: #ff2bd6; letter-spacing: 0.1em; }
+
+#home-btn { position: fixed; z-index: 6; left: 50%; bottom: 150px; transform: translateX(-50%); padding: 12px 22px; font: 700 14px/1 'JetBrains Mono', monospace; letter-spacing: 0.06em; color: #dff9ff; cursor: pointer; background: rgba(30, 4, 26, 0.92); border: 1px solid #ff2bd6; box-shadow: 0 0 24px rgba(255, 43, 214, 0.5); }
+#home-btn[hidden] { display: none; }

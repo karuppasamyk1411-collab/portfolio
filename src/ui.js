@@ -252,7 +252,7 @@ export function initUI({ onStart, onTeleport, onReset, onDismiss }) {
   classicBtn.className = 'alt';
   nav.appendChild(classicBtn);
   const robotBtn = document.createElement('button');
-  robotBtn.innerHTML = '<span class="num">↗</span>Mr. Robot';
+  robotBtn.innerHTML = '<span class="num">🏠</span>My apartment';
   robotBtn.title = 'Open the Mr. Robot world';
   robotBtn.className = 'alt';
   robotBtn.onclick = () => (location.href = './robot.html');
