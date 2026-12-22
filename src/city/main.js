@@ -692,7 +692,7 @@ function satnav(dt) {
       break;
     }
   }
-  arrow.visible = !arrived && !onFoot; // on foot the arrow would sit in front of your face
+  arrow.visible = false; // the route on the road and the sat-nav panel guide you; an arrow got in the way of the low camera
   arrow.position.set(active().x, (onFoot ? 2.6 : me.y + 3.6) + Math.sin(clockT * 3) * 0.15, active().z);
   arrow.rotation.y = Math.atan2(target[0] - active().x, target[1] - active().z);
 }

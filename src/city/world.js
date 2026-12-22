@@ -189,10 +189,16 @@ export function buildCity(scene, renderer, { projects }) {
         }
       }
       for (const z of [RIVER.z0 - 6, RIVER.z1 + 6]) {
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 6, 12, 4), quayMat);
-        tower.position.set(0, 6, z);
-        tower.castShadow = true;
-        g.add(tower);
+        for (const s of [-1, 1]) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 14, 4), quayMat);
+          pillar.position.set(s * (ROAD_W / 2 + 2.2), 7, z);
+          pillar.castShadow = true;
+          g.add(pillar);
+        }
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 7, 2.2, 4), quayMat);
+        beam.position.set(0, 12.9, z); // high overhead, so lorries fit underneath
+        beam.castShadow = true;
+        g.add(beam);
         obstacles.push({ x0: bx - ROAD_W / 2 - 3, x1: bx - ROAD_W / 2 - 1, z0: z - 2, z1: z + 2 }, { x0: bx + ROAD_W / 2 + 1, x1: bx + ROAD_W / 2 + 3, z0: z - 2, z1: z + 2 });
       }
     } else if (i === 1) {

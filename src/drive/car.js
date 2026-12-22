@@ -79,17 +79,17 @@ export function createSaloon({ color = '#4f5d70', badge = '520d' } = {}) {
   }
   // front: slim angled headlights, a twin grille with chrome surrounds, fog lights
   for (const s of [-1, 1]) {
-    const head = add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.08), glow('#eaf8ff', 4)), s * 0.6, 0.74, 2.38);
+    const head = add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.08), glow('#eaf8ff', 4)), s * 0.6, 0.74, 2.52);
     head.rotation.y = -s * 0.18;
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 0.06), glow('#bfe8ff', 3)), s * 0.6, 0.69, 2.4);
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.06), black), s * 0.2, 0.6, 2.46);
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.04), chrome), s * 0.2, 0.6, 2.43);
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), glow('#fff4d8', 1.5)), s * 0.68, 0.45, 2.48);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 0.06), glow('#bfe8ff', 3)), s * 0.6, 0.69, 2.54);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.06), black), s * 0.2, 0.6, 2.60);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.04), chrome), s * 0.2, 0.6, 2.57);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), glow('#fff4d8', 1.5)), s * 0.68, 0.45, 2.62);
   }
   // twin ring headlights ("angel eyes") in each light unit
   for (const s of [-1, 1]) {
     for (const off of [0.48, 0.72]) {
-      const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 24), glow('#dff4ff', 4)), s * off, 0.75, 2.41);
+      const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 24), glow('#dff4ff', 4)), s * off, 0.75, 2.55);
       ring.rotation.y = -s * 0.18;
     }
   }
@@ -97,12 +97,12 @@ export function createSaloon({ color = '#4f5d70', badge = '520d' } = {}) {
   for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.015, 3.9), new THREE.MeshStandardMaterial({ color: '#2b3442', roughness: 0.4 })), s * (W / 2 + 0.005), 0.9, -0.05);
   // rear: LED tail lights that wrap round the corners, a light bar, twin exhausts
   for (const s of [-1, 1]) {
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.06), glow('#ff1e3c', 3)), s * 0.58, 0.9, -2.44);
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.3), glow('#ff1e3c', 3)), s * (W / 2 - 0.04), 0.9, -2.3);
-    const pipe = add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 12), chrome), s * 0.55, 0.36, -2.5);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.06), glow('#ff1e3c', 3)), s * 0.58, 0.9, -2.58);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.3), glow('#ff1e3c', 3)), s * (W / 2 + 0.02), 0.9, -2.3);
+    const pipe = add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 12), chrome), s * 0.55, 0.36, -2.64);
     pipe.rotation.x = Math.PI / 2;
   }
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.05), glow('#ff1e3c', 1.4)), 0, 0.93, -2.45);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.05), glow('#ff1e3c', 1.4)), 0, 0.93, -2.59);
   add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 6), black), 0, 1.5, -0.8); // aerial fin
 
   // the model badge on the boot
@@ -117,7 +117,7 @@ export function createSaloon({ color = '#4f5d70', badge = '520d' } = {}) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.08), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-  plate.position.set(-0.55, 0.8, -2.47);
+  plate.position.set(-0.55, 0.8, -2.61);
   plate.rotation.y = Math.PI;
   group.add(plate);
   const brake = add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), glow('#ff1e3c', 1)), 0, 1.4, -1.6);
@@ -141,15 +141,15 @@ export function createSaloon({ color = '#4f5d70', badge = '520d' } = {}) {
     return tx;
   };
   const front = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.12), new THREE.MeshStandardMaterial({ map: plateTex('#f4f4f2'), roughness: 0.4 }));
-  front.position.set(0, 0.42, 2.52);
+  front.position.set(0, 0.42, 2.66);
   const rear = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.12), new THREE.MeshStandardMaterial({ map: plateTex('#f6c400'), roughness: 0.4 }));
-  rear.position.set(0, 0.62, -2.51);
+  rear.position.set(0, 0.62, -2.65);
   rear.rotation.y = Math.PI;
   group.add(front, rear);
   // headlight lenses: a clear cover with a bright projector behind
   for (const s of [-1, 1]) {
     const lens = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), glow('#ffffff', 5));
-    lens.position.set(s * 0.68, 0.74, 2.39);
+    lens.position.set(s * 0.68, 0.74, 2.53);
     group.add(lens);
   }
   // a cabin you can see through the glass: seats and a dashboard
