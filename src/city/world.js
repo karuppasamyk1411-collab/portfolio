@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { makeLabel, NEON } from '../utils.js';
 import { AVENUES, STREETS, BRIDGES, RIVER, ROAD_W, BOUND, SQUARES, blocks } from './layout.js';
+import { buildPavilion } from './pavilions.js';
+import { createTraffic } from '../drive/car.js';
 
 const rand = (() => {
   let s = 1234567;
@@ -291,7 +293,7 @@ export function buildCity(scene, renderer, { projects }) {
   const leaves = new THREE.MeshStandardMaterial({ color: '#3f6e3a', roughness: 0.9 });
   const lawn = new THREE.MeshStandardMaterial({ color: '#5f8a4e', roughness: 1 });
   for (const [name, s] of Object.entries(SQUARES)) {
-    if (name === 'home' || name === 'station') continue;
+    if (name === 'home' || name === 'station' || name === 'carpark') continue;
     const g = new THREE.Mesh(new THREE.CircleGeometry(30, 40), lawn);
     g.rotation.x = -Math.PI / 2;
     g.position.set(s.x, 0.03, s.z);
@@ -316,6 +318,79 @@ export function buildCity(scene, renderer, { projects }) {
     obstacles.push({ x0: x - 0.6, x1: x + 0.6, z0: z - 0.6, z1: z + 0.6 });
   }
 
+  /* a real car park next to home: tarmac, painted bays, parked cars, an entry barrier, a pay machine and a P sign */
+  {
+    const cp = SQUARES.carpark;
+    const w = 86;
+    const d = 78;
+    const tarmac = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: '#3b3d42', roughness: 0.9 }));
+    tarmac.rotation.x = -Math.PI / 2;
+    tarmac.position.set(cp.x, 0.035, cp.z);
+    tarmac.receiveShadow = true;
+    scene.add(tarmac);
+    const paint = new THREE.MeshBasicMaterial({ color: '#e9ecef' });
+    const bayW = 3;
+    const bayD = 5.5;
+    const rows = [cp.z - 28, cp.z - 14, cp.z + 8, cp.z + 22]; // four rows of bays with aisles between
+    let parked = 0;
+    rows.forEach((rz, r) => {
+      for (let i = 0; i < 24; i++) {
+        const bx = cp.x - 36 + i * bayW;
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.12, bayD), paint);
+        line.rotation.x = -Math.PI / 2;
+        line.position.set(bx, 0.05, rz);
+        scene.add(line);
+        // most bays have a car in them
+        if (i < 23 && rand() < 0.62) {
+          const car = createTraffic(rand() < 0.15 ? 'van' : 'car', parked++);
+          car.group.position.set(bx + bayW / 2, 0, rz);
+          car.group.rotation.y = r % 2 ? Math.PI : 0;
+          car.group.scale.setScalar(0.9);
+          car.group.traverse((o) => o.isMesh && (o.castShadow = true));
+          scene.add(car.group);
+          obstacles.push({ x0: bx + 0.5, x1: bx + bayW - 0.5, z0: rz - 2.3, z1: rz + 2.3 });
+        }
+      }
+    });
+    // disabled bays near the entrance, marked blue
+    for (let i = 0; i < 3; i++) {
+      const mark = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.8), new THREE.MeshBasicMaterial({ color: '#2a6bd1', transparent: true, opacity: 0.5 }));
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.set(cp.x + 36 - i * bayW - bayW / 2, 0.045, cp.z + 22);
+      scene.add(mark);
+    }
+    // entry barrier, pay machine and the P sign by the road
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.1, 0.4), new THREE.MeshStandardMaterial({ color: '#d9d9d9' }));
+    post.position.set(cp.x + 40, 0.55, cp.z + d / 2 - 2);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.12), new THREE.MeshStandardMaterial({ color: '#e11d2a' }));
+    arm.position.set(cp.x + 37.5, 1.0, cp.z + d / 2 - 2);
+    arm.rotation.z = 1.2; // raised, so you can drive in
+    const machine = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.6, 0.6), new THREE.MeshStandardMaterial({ color: '#1f4fa0' }));
+    machine.position.set(cp.x + 33, 0.8, cp.z + d / 2 - 3);
+    scene.add(post, arm, machine);
+    const pc = document.createElement('canvas');
+    pc.width = pc.height = 128;
+    const pctx = pc.getContext('2d');
+    pctx.fillStyle = '#1f4fa0';
+    pctx.fillRect(0, 0, 128, 128);
+    pctx.fillStyle = '#ffffff';
+    pctx.font = '700 100px Arial, sans-serif';
+    pctx.textAlign = 'center';
+    pctx.textBaseline = 'middle';
+    pctx.fillText('P', 64, 70);
+    const ptex = new THREE.CanvasTexture(pc);
+    ptex.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: ptex, side: THREE.DoubleSide }));
+    sign.position.set(cp.x + 42, 4, cp.z + d / 2 - 1);
+    const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4), new THREE.MeshStandardMaterial({ color: '#2e3136', metalness: 0.6, roughness: 0.4 }));
+    signPole.position.set(cp.x + 42, 2, cp.z + d / 2 - 1);
+    scene.add(sign, signPole);
+    obstacles.push({ x0: cp.x + 32.4, x1: cp.x + 33.6, z0: cp.z + d / 2 - 3.4, z1: cp.z + d / 2 - 2.6 }, { x0: cp.x + 39.6, x1: cp.x + 40.4, z0: cp.z + d / 2 - 2.4, z1: cp.z + d / 2 - 1.6 });
+    const label = makeLabel('CAR PARK', { height: 1.4, color: '#ffffff' });
+    label.position.set(cp.x, 6, cp.z + d / 2);
+    scene.add(label);
+  }
+
   /* street lights along every street */
   const poleMat = new THREE.MeshStandardMaterial({ color: '#2e3136', metalness: 0.6, roughness: 0.4 });
   const pole = new THREE.CylinderGeometry(0.1, 0.14, 7, 6);
@@ -334,14 +409,11 @@ export function buildCity(scene, renderer, { projects }) {
   const LABELS = { about: 'ABOUT', skills: 'SKILLS', experience: 'EXPERIENCE', certs: 'CERTIFICATIONS', thm: 'TRYHACKME', contact: 'CONTACT' };
   for (const [id, color] of Object.entries(COLORS)) {
     const s = SQUARES[id];
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(15, 0.25, 8, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), toneMapped: false }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(17, 0.25, 8, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), toneMapped: false }));
     ring.rotation.x = Math.PI / 2;
     ring.position.set(s.x, 0.15, s.z);
     scene.add(ring);
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 9, 0.6), poleMat);
-    post.position.set(s.x, 4.5, s.z);
-    scene.add(post);
-    obstacles.push({ x0: s.x - 0.6, x1: s.x + 0.6, z0: s.z - 0.6, z1: s.z + 0.6 });
+    obstacles.push(...buildPavilion(scene, { id, x: s.x, z: s.z, color })); // walk-in pavilion with Samy's photo and details
     const label = makeLabel(LABELS[id], { height: 1.6, color });
     label.position.set(s.x, 10.5, s.z);
     scene.add(label);
@@ -386,8 +458,63 @@ export function buildCity(scene, renderer, { projects }) {
     scene.add(board, legs);
   });
 
+  /* a little life: boats on the river, an observation wheel on the south quay, an airship over the city */
+  const hullMat = new THREE.MeshStandardMaterial({ color: '#f2f4f6', roughness: 0.5 });
+  const boats = [0, 1, 2].map((i) => {
+    const b = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(9, 1.4, 3), hullMat);
+    hull.position.y = -1.6;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(4, 1.6, 2.4), new THREE.MeshStandardMaterial({ color: ['#1d3f8a', '#b8202a', '#0f5a3a'][i], roughness: 0.4 }));
+    cabin.position.set(-0.8, -0.2, 0);
+    b.add(hull, cabin);
+    scene.add(b);
+    return { b, speed: (i % 2 ? -1 : 1) * (4 + i * 1.5), x: -300 + i * 250, z: i % 2 ? 7 : -7 };
+  });
+  const wheel = new THREE.Group();
+  wheel.position.set(160, 26, RIVER.z1 + 14);
+  const rimW = new THREE.Mesh(new THREE.TorusGeometry(22, 0.5, 8, 64), white);
+  wheel.add(rimW);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.2, 22, 0.2), white);
+    spoke.position.set(Math.cos(a) * 11, Math.sin(a) * 11, 0);
+    spoke.rotation.z = a - Math.PI / 2;
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 8), new THREE.MeshStandardMaterial({ color: '#9fd4ff', roughness: 0.1, metalness: 0.5 }));
+    pod.position.set(Math.cos(a) * 22, Math.sin(a) * 22, 0);
+    wheel.add(spoke, pod);
+  }
+  scene.add(wheel);
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 30, 0.8), white);
+    leg.position.set(160 + s * 7, 13, RIVER.z1 + 14);
+    leg.rotation.z = s * 0.25;
+    scene.add(leg);
+  }
+  obstacles.push({ x0: 148, x1: 172, z0: RIVER.z1 + 12, z1: RIVER.z1 + 16 });
+  const ship = new THREE.Group();
+  const envelope = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ color: '#e9edf2', roughness: 0.6 }));
+  envelope.scale.set(26, 7, 7);
+  const gondola = new THREE.Mesh(new THREE.BoxGeometry(6, 1.6, 2), new THREE.MeshStandardMaterial({ color: '#20242c' }));
+  gondola.position.y = -7.5;
+  ship.add(envelope, gondola);
+  const banner = makeLabel('KARUPPASEC · NEWCASTLE', { height: 3.2, color: '#00e5ff' });
+  banner.position.y = 9;
+  ship.add(banner);
+  scene.add(ship);
+
   updaters.push((t) => {
     for (const ring of Object.values(markers)) ring.rotation.z = t * 0.3;
+    for (const bo of boats) {
+      bo.x += bo.speed * 0.016;
+      if (bo.x > 420) bo.x = -420;
+      if (bo.x < -420) bo.x = 420;
+      bo.b.position.set(bo.x, 0, bo.z);
+      bo.b.rotation.y = bo.speed > 0 ? 0 : Math.PI;
+    }
+    wheel.rotation.z = t * 0.05;
+    const a = t * 0.02;
+    ship.position.set(Math.cos(a) * 180, 95, Math.sin(a) * 140);
+    ship.rotation.y = -a;
   });
   return {
     obstacles,

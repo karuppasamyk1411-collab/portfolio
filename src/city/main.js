@@ -12,7 +12,9 @@ import { projects } from '../data.js';
 import { makeLabel, NEON } from '../utils.js';
 import { createSaloon, createTraffic } from '../drive/car.js';
 import { createRocket } from '../rocket.js';
+import { createPerson } from '../robot/person.js';
 import { buildCity } from './world.js';
+import { route, nextTurn } from './nav.js';
 import { AVENUES, STREETS, BRIDGES, RIVER, ROAD_W, SQUARES, START, zoneList, inRiver } from './layout.js';
 
 const $ = (s) => document.querySelector(s);
@@ -121,7 +123,7 @@ function legOf(c) {
 
 /* ───────── collisions: buildings, walls, trees, posts and the river ───────── */
 const RADIUS = 1.6;
-function blocked(x, z) {
+function blocked(x, z, RADIUS = 1.6) {
   if (inRiver(x, z)) return true;
   for (const o of obstacles) if (x > o.x0 - RADIUS && x < o.x1 + RADIUS && z > o.z0 - RADIUS && z < o.z1 + RADIUS) return true;
   return false;
@@ -195,7 +197,7 @@ map.addEventListener('click', (e) => {
   }
   if (best) ui.goTo(best.id === 'welcome' ? 'about' : best.id);
 });
-function drawMap() {
+let drawMap = function drawMapPlain() {
   mctx.clearRect(0, 0, 180, 180);
   mctx.fillStyle = 'rgba(4,10,22,0.85)';
   mctx.fillRect(0, 0, 180, 180);
@@ -252,7 +254,7 @@ function drawMap() {
   mctx.closePath();
   mctx.fill();
   mctx.restore();
-}
+};
 
 /* ───────── buttons: the apartment door and the space station ───────── */
 const button = (id, text, color) => {
@@ -299,11 +301,61 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', () => (drag = null));
 canvas.addEventListener('wheel', (e) => (cam.dist = THREE.MathUtils.clamp(cam.dist + e.deltaY * 0.01, 6, 30)), { passive: true });
 
+/* ───────── on foot: get out with F, walk into the pavilions, get back in with F ───────── */
+const walker = { x: 0, z: 0, yaw: 0, speed: 0 };
+let onFoot = false;
+const person = createPerson();
+person.group.visible = false;
+person.group.traverse((o) => o.isMesh && (o.castShadow = true));
+scene.add(person.group);
+const footBtn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'foot-btn', type: 'button', hidden: true }));
+const active = () => (onFoot ? walker : me); // where "you" are: the car, or you on foot
+function toggleFoot() {
+  if (!started || rocket.launching) return;
+  if (!onFoot) {
+    if (Math.abs(me.speed) > 3) return; // stop the car first
+    onFoot = true;
+    me.speed = 0;
+    // step out of the driver's door (right-hand drive)
+    walker.x = me.x - Math.cos(me.yaw) * 1.8;
+    walker.z = me.z + Math.sin(me.yaw) * 1.8;
+    walker.yaw = me.yaw;
+    person.group.visible = true;
+  } else if (Math.hypot(walker.x - me.x, walker.z - me.z) < 5) {
+    onFoot = false;
+    person.group.visible = false;
+  }
+  camSnap = true;
+}
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyF' && !e.repeat) toggleFoot();
+});
+footBtn.onclick = () => {
+  toggleFoot();
+  footBtn.blur();
+};
+function walk(dt) {
+  const input = ui.getInput();
+  walker.yaw -= input.steer * dt * 2.4;
+  const target = input.throttle * (input.boost ? 6 : 3);
+  walker.speed += (target - walker.speed) * Math.min(1, dt * 8);
+  const nx = walker.x + Math.sin(walker.yaw) * walker.speed * dt;
+  const nz = walker.z + Math.cos(walker.yaw) * walker.speed * dt;
+  if (!blocked(nx, nz, 0.45)) {
+    walker.x = nx;
+    walker.z = nz;
+  } else if (!blocked(nx, walker.z, 0.45)) walker.x = nx;
+  else if (!blocked(walker.x, nz, 0.45)) walker.z = nz;
+  person.group.position.set(walker.x, 0.2, walker.z);
+  person.group.rotation.y = walker.yaw;
+  person.animate(dt, Math.abs(walker.speed), clockT, false);
+}
+
 /* ───────── per frame ───────── */
 let bump = 0;
 let clockT = 0;
 function drive(dt) {
-  const input = started && !rocket.launching ? ui.getInput() : { throttle: 0, steer: 0, boost: false, jump: false };
+  const input = started && !rocket.launching && !onFoot ? ui.getInput() : { throttle: 0, steer: 0, boost: false, jump: false };
   const max = input.boost ? 58 : 33; // about 210 and 120 km/h
   if (input.throttle) {
     const opposing = Math.sign(input.throttle) !== Math.sign(me.speed) && Math.abs(me.speed) > 0.5;
@@ -325,7 +377,10 @@ function drive(dt) {
     me.z = nz;
     me.speed *= 0.92;
   } else {
-    if (Math.abs(me.speed) > 8) kick(0.4);
+    if (Math.abs(me.speed) > 8) {
+      kick(0.4);
+      thud();
+    }
     me.speed *= -0.25;
   }
   // a little hop with Space
@@ -344,7 +399,9 @@ function runTraffic(dt) {
     const aheadX = c.x + dx * 7;
     const aheadZ = c.z + dz * 7;
     const blockedByMe = Math.hypot(aheadX - me.x, aheadZ - me.z) < 4.5;
-    c.cur += ((blockedByMe ? 0 : c.speed) - c.cur) * Math.min(1, dt * 2.5);
+    c.waited = blockedByMe ? (c.waited ?? 0) + dt : 0;
+    const wait = blockedByMe && c.waited < 2.5; // after a moment they squeeze past rather than queue for ever
+    c.cur += ((wait ? 0 : c.speed) - c.cur) * Math.min(1, dt * 2.5);
     c.u += (c.cur * dt) / len;
     while (c.u >= 1) {
       c.u -= 1;
@@ -360,7 +417,8 @@ function runTraffic(dt) {
     c.z = a[1] + (b[1] - a[1]) * c.u - lz * 3;
     c.group.position.set(c.x, 0, c.z);
     c.group.rotation.y = Math.atan2(ux, uz);
-    if (Math.hypot(c.x - me.x, c.z - me.z) < 3.4 && bump <= 0) {
+    if (Math.hypot(c.x - me.x, c.z - me.z) < 3.4 && bump <= 0 && c.waited < 2.5 && Math.abs(me.speed) > 2) {
+      thud();
       me.speed *= 0.25;
       bump = 0.8;
       kick(0.5);
@@ -373,7 +431,7 @@ function checkZones() {
   let best = null;
   let bd = Infinity;
   for (const z of zones) {
-    const d = Math.hypot(z.x - me.x, z.z - me.z);
+    const d = Math.hypot(z.x - active().x, z.z - active().z);
     if (d < z.r && d < bd) {
       best = z;
       bd = d;
@@ -391,18 +449,31 @@ function checkZones() {
   }
   const next = ui.nextTarget();
   const target = next && zones.find((z) => z.id === next);
-  ui.setGuide(target && current?.id !== target.id ? target.id : null, target ? Math.hypot(target.x - me.x, target.z - me.z) : 0);
+  ui.setGuide(target && current?.id !== target.id ? target.id : null, target ? Math.hypot(target.x - active().x, target.z - active().z) : 0);
 }
 
 const look = new THREE.Vector3();
+const chase = { yaw: START.yaw }; // the camera's own heading, which trails the car's
 const want = new THREE.Vector3();
 function followCamera(dt) {
   car.group.position.set(me.x, me.y, me.z);
   car.group.rotation.y = me.yaw;
   for (const w of car.wheels) w.rotation.x += (me.speed / 0.34) * dt;
   if (drag === null && clockT - lastDrag > 1.5) cam.yaw *= Math.exp(-dt * 2);
-  const yaw = me.yaw + cam.yaw;
-  want.set(me.x - Math.sin(yaw) * cam.dist, me.y + cam.lift + cam.dist * 0.12, me.z - Math.cos(yaw) * cam.dist);
+  const who = active();
+  // racing-game chase camera: low and close, lagging the car's heading so it swings out on corners,
+  // pulling back and widening with speed
+  const speedK = Math.min(1, Math.abs(me.speed) / 58);
+  chase.yaw += Math.atan2(Math.sin(who.yaw - chase.yaw), Math.cos(who.yaw - chase.yaw)) * Math.min(1, dt * (onFoot ? 6 : 3.2));
+  const yaw = (onFoot ? who.yaw : chase.yaw) + cam.yaw;
+  const dist = onFoot ? 4.6 : cam.dist * 0.52 + speedK * 2.2;
+  const lift = onFoot ? 2.2 : me.y + 1.75 + speedK * 0.3;
+  want.set(who.x - Math.sin(yaw) * dist, lift, who.z - Math.cos(yaw) * dist);
+  if (!onFoot && speedK > 0.65) {
+    // a little road buzz at high speed
+    want.x += (Math.random() - 0.5) * 0.05 * speedK;
+    want.y += (Math.random() - 0.5) * 0.04 * speedK;
+  }
   if (!started) {
     // before the session starts: a slow flight over the city
     const a = clockT * 0.05;
@@ -412,17 +483,234 @@ function followCamera(dt) {
     return;
   }
   if (camSnap) {
+    chase.yaw = active().yaw;
     camera.position.copy(want);
     camSnap = false;
-  } else camera.position.lerp(want, 1 - Math.exp(-dt * 6));
-  look.set(me.x + Math.sin(me.yaw) * 6, me.y + 1.6, me.z + Math.cos(me.yaw) * 6);
+  } else camera.position.lerp(want, 1 - Math.exp(-dt * (onFoot ? 6 : 10)));
+  if (onFoot) look.set(walker.x + Math.sin(walker.yaw) * 3, 1.6, walker.z + Math.cos(walker.yaw) * 3);
+  else look.set(me.x + Math.sin(me.yaw) * 9, me.y + 1.05, me.z + Math.cos(me.yaw) * 9);
   camera.lookAt(look);
-  const fov = 60 + (Math.abs(me.speed) / 58) * 14;
+  const fov = onFoot ? 60 : 62 + Math.min(1, Math.abs(me.speed) / 58) * 24;
   if (Math.abs(camera.fov - fov) > 0.2) {
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
   }
 }
+
+/* ───────── sound: engine, wind, horn and knocks, made with the Web Audio API ───────── */
+let audio = null;
+let soundOn = true;
+const soundBtn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'sound-btn', type: 'button', textContent: '🔊 sound on' }));
+function startSound() {
+  if (audio || !soundOn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+  const out = ctx.createGain();
+  out.gain.value = 0.55;
+  out.connect(ctx.destination);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 850;
+  filter.connect(out);
+  const engineGain = ctx.createGain();
+  engineGain.gain.value = 0.04;
+  engineGain.connect(filter);
+  const oscs = [1, 0.5, 2.02].map((mult, i) => {
+    const o = ctx.createOscillator();
+    o.type = i === 2 ? 'triangle' : 'sawtooth';
+    o.frequency.value = 40;
+    o.connect(engineGain);
+    o.start();
+    return { o, mult };
+  });
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const wind = ctx.createBufferSource();
+  wind.buffer = noise;
+  wind.loop = true;
+  const windFilter = ctx.createBiquadFilter();
+  windFilter.type = 'bandpass';
+  windFilter.frequency.value = 550;
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0;
+  wind.connect(windFilter).connect(windGain).connect(out);
+  wind.start();
+  audio = { ctx, out, oscs, engineGain, windGain, noise };
+}
+function engineSound() {
+  if (!audio) return;
+  const kmh = Math.abs(me.speed) * 3.6;
+  const gear = Math.min(8, Math.floor(kmh / 30) + 1);
+  const rpm = 850 + ((kmh - (gear - 1) * 30) / 30) * 3000;
+  const t = audio.ctx.currentTime;
+  for (const { o, mult } of audio.oscs) o.frequency.setTargetAtTime((rpm / 60) * 2 * mult, t, 0.08);
+  const throttle = started ? ui.getInput().throttle : 0;
+  audio.engineGain.gain.setTargetAtTime(0.025 + (throttle ? 0.045 : 0.008), t, 0.1);
+  audio.windGain.gain.setTargetAtTime(Math.min(0.2, (Math.abs(me.speed) / 58) ** 2 * 0.2), t, 0.2);
+}
+function horn() {
+  if (!audio) return;
+  const t = audio.ctx.currentTime;
+  for (const f of [415, 520]) {
+    const o = audio.ctx.createOscillator();
+    const g = audio.ctx.createGain();
+    o.type = 'square';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.06, t + 0.02);
+    g.gain.setValueAtTime(0.06, t + 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, t + 0.45);
+    o.connect(g).connect(audio.out);
+    o.start(t);
+    o.stop(t + 0.5);
+  }
+}
+function thud() {
+  if (!audio) return;
+  const t = audio.ctx.currentTime;
+  const src = audio.ctx.createBufferSource();
+  src.buffer = audio.noise;
+  const f = audio.ctx.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = 260;
+  const g = audio.ctx.createGain();
+  g.gain.setValueAtTime(0.5, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+  src.connect(f).connect(g).connect(audio.out);
+  src.start(t, 0, 0.4);
+}
+addEventListener('keydown', (e) => {
+  startSound();
+  if (e.code === 'KeyB' && !e.repeat) horn();
+});
+addEventListener('pointerdown', startSound);
+soundBtn.onclick = () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊 sound on' : '🔇 sound off';
+  if (audio) audio.out.gain.value = soundOn ? 0.55 : 0;
+  else startSound();
+  soundBtn.blur();
+};
+
+/* ───────── sat-nav: pick anywhere, follow the glowing route and the turn instructions ───────── */
+const DESTINATIONS = [
+  { id: 'auto', name: 'Next unvisited section' },
+  { id: 'home', name: 'Home · my apartment', x: door.x, z: door.z },
+  { id: 'station', name: 'Space station', x: station.x, z: station.z + 22 },
+  { id: 'about', name: 'About' },
+  ...projects.map((p, i) => ({ id: `project-${i}`, name: `Project: ${p.title}` })),
+  { id: 'skills', name: 'Skills' },
+  { id: 'experience', name: 'Experience' },
+  { id: 'certs', name: 'Certifications' },
+  { id: 'thm', name: 'TryHackMe' },
+  { id: 'contact', name: 'Contact' },
+];
+for (const d of DESTINATIONS) {
+  const z = zones.find((zz) => zz.id === d.id);
+  if (z) Object.assign(d, { x: z.x, z: z.z });
+}
+const navBox = document.body.appendChild(document.createElement('section'));
+navBox.id = 'satnav';
+navBox.setAttribute('aria-label', 'Sat-nav');
+navBox.innerHTML = `<div class="sn-turn"><i id="sn-icon">↑</i><div><b id="sn-dist">–</b><span id="sn-onto"></span></div></div>
+  <label class="sn-to">to <select id="sn-dest">${DESTINATIONS.map((d) => `<option value="${d.id}">${d.name.replace(/</g, '&lt;')}</option>`).join('')}</select></label>
+  <div class="sn-total" id="sn-total"></div>`;
+const destSelect = navBox.querySelector('#sn-dest');
+destSelect.onchange = () => {
+  routeTimer = 0;
+  destSelect.blur();
+};
+const routeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#00e5ff').multiplyScalar(1.4), transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
+let routeMesh = null;
+let currentRoute = null;
+let routeTimer = 0;
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.4, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color('#00e5ff').multiplyScalar(1.6), toneMapped: false }));
+arrow.geometry.rotateX(Math.PI / 2);
+scene.add(arrow);
+function destination() {
+  const id = destSelect.value === 'auto' ? ui.nextTarget() : destSelect.value;
+  const known = DESTINATIONS.find((d) => d.id === id);
+  if (known) return known;
+  const zone = zones.find((z) => z.id === id);
+  // the secret flag (and anything else not in the list) still gets a proper name
+  return zone ? { ...zone, name: id === 'ctf' ? 'Secret flag' : id } : null;
+}
+function drawRoute(points) {
+  if (routeMesh) {
+    scene.remove(routeMesh);
+    routeMesh.geometry.dispose();
+  }
+  const pos = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [ax, az] = points[i];
+    const [bx, bz] = points[i + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 0.1) continue;
+    const nx = (-(bz - az) / len) * 0.8;
+    const nz = ((bx - ax) / len) * 0.8;
+    const y = 0.09;
+    pos.push(ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz, ax + nx, y, az + nz, bx - nx, y, bz - nz, ax - nx, y, az - nz);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  routeMesh = new THREE.Mesh(geo, routeMat);
+  routeMesh.material.side = THREE.DoubleSide;
+  scene.add(routeMesh);
+}
+function satnav(dt) {
+  routeTimer -= dt;
+  const dest = destination();
+  if (!dest) {
+    navBox.classList.add('done');
+    $('#sn-dist').textContent = 'All sections visited';
+    $('#sn-onto').textContent = 'pick a destination below';
+    arrow.visible = false;
+    if (routeMesh) routeMesh.visible = false;
+    return;
+  }
+  if (routeTimer <= 0) {
+    routeTimer = 0.4;
+    currentRoute = route([active().x, active().z], [dest.x, dest.z]);
+    drawRoute(currentRoute.points);
+  }
+  routeMesh.visible = true;
+  const turn = nextTurn(currentRoute);
+  const arrived = currentRoute.length < 16;
+  const icon = arrived ? '🏁' : turn.dir === 'left' ? '↰' : turn.dir === 'right' ? '↱' : '↑';
+  $('#sn-icon').textContent = icon;
+  $('#sn-dist').textContent = arrived ? `You have arrived` : turn.dir === 'arrive' ? `${Math.round(turn.dist)} m to go` : `Turn ${turn.dir} in ${Math.round(turn.dist / 10) * 10} m`;
+  $('#sn-onto').textContent = arrived ? dest.name : turn.onto ? `onto ${turn.onto}` : `to ${dest.name}`;
+  $('#sn-total').textContent = arrived ? '' : `${dest.name} · ${(currentRoute.length / 1000).toFixed(2)} km`;
+  // a floating arrow over the car, pointing along the route
+  const p = currentRoute.points;
+  let target = p[p.length - 1];
+  for (let i = 1; i < p.length; i++) {
+    if (Math.hypot(p[i][0] - active().x, p[i][1] - active().z) > 7) {
+      target = p[i];
+      break;
+    }
+  }
+  arrow.visible = !arrived && !onFoot; // on foot the arrow would sit in front of your face
+  arrow.position.set(active().x, (onFoot ? 2.6 : me.y + 3.6) + Math.sin(clockT * 3) * 0.15, active().z);
+  arrow.rotation.y = Math.atan2(target[0] - active().x, target[1] - active().z);
+}
+// the route on the little map too
+const drawMapBase = drawMap;
+drawMap = function drawMapWithRoute() {
+  drawMapBase();
+  if (!currentRoute) return;
+  mctx.strokeStyle = '#00e5ff';
+  mctx.lineWidth = 2.4;
+  mctx.beginPath();
+  currentRoute.points.forEach(([x, z], i) => {
+    const [px, py] = toMap(x, z);
+    if (i) mctx.lineTo(px, py);
+    else mctx.moveTo(px, py);
+  });
+  mctx.stroke();
+};
 
 const clock = new THREE.Clock();
 camera.position.set(0, 140, 260);
@@ -430,21 +718,26 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   clockT += dt;
   drive(dt);
+  if (onFoot && started) walk(dt);
   runTraffic(dt);
   if (started) checkZones();
   followCamera(dt);
   rocket.update(dt, clockT);
   city.update(clockT, car.group.position);
 
-  nearHome = started && Math.hypot(door.x - me.x, door.z - me.z) < 12;
-  nearStation = started && !rocket.launching && Math.hypot(station.x - me.x, station.z - me.z) < 22;
+  nearHome = started && Math.hypot(door.x - active().x, door.z - active().z) < 12;
+  nearStation = started && !rocket.launching && !onFoot && Math.hypot(station.x - me.x, station.z - me.z) < 22;
+  footBtn.hidden = !started || (onFoot ? Math.hypot(walker.x - me.x, walker.z - me.z) > 5 : Math.abs(me.speed) > 3);
+  footBtn.textContent = onFoot ? '🚗 Get back in the car  [F]' : '🚶 Get out and walk  [F]';
   homeBtn.hidden = !nearHome;
   launchBtn.hidden = !nearStation;
   speedoValue.textContent = Math.round(Math.abs(me.speed) * 3.6);
+  engineSound();
+  if (started) satnav(dt);
   if (started) drawMap();
   glitch *= Math.exp(-dt * 4);
   canvas.style.filter = glitch > 0.05 ? `hue-rotate(${glitch * 40}deg) contrast(${1 + glitch * 0.3})` : '';
   composer.render();
 });
 
-if (new URLSearchParams(location.search).has('debug')) window.__city = { me, zones, traffic, obstacles, blocked, get started() { return started; } };
+if (new URLSearchParams(location.search).has('debug')) window.__city = { me, walker, zones, traffic, obstacles, blocked, toggleFoot, camera, door, station, homeBtn, launchBtn, rocket, ui, get onFoot() { return onFoot; }, get started() { return started; } };

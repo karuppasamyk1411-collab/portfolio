@@ -32,6 +32,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      // The 3D worlds are hidden from visitors. Open the site once with ?3d=on to see them in this browser,
+      // and ?3d=off to hide them again. (Anyone with the direct link can still open the 3D pages.)
+      (() => {
+        const q = new URLSearchParams(location.search).get('3d');
+        try {
+          if (q === 'on') localStorage.setItem('show3d', '1');
+          if (q === 'off') localStorage.removeItem('show3d');
+          if (localStorage.getItem('show3d') === '1') document.documentElement.classList.add('show-3d');
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -61,7 +73,7 @@
         </div>
       </div>
       <div class="nav-cta">
-        <a class="btn ghost sm" href="world.html">3D World <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost sm" href="world.html" data-3d>3D World <span aria-hidden="true">↗</span></a>
       </div>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
     </header>
@@ -185,14 +197,14 @@
         </div>
       </section>
 
-      <!-- 3D world feature -->
-      <section class="section">
+      <!-- 3D world feature (hidden from visitors; see the head script) -->
+      <section class="section" data-3d>
         <a class="world-card reveal" href="world.html">
           <div class="world-text">
             <p class="kicker">Interactive</p>
             <h2 data-text="WORLD_TITLE">Explore my 3D world</h2>
             <p data-text="WORLD_TEXT">Drive a neon rover around a tiny planet where every landmark is part of this CV. Attacks are blocked by a firewall shield in real time.</p>
-            <span class="btn primary">Choose a 3D world <span aria-hidden="true">→</span></span>
+            <span class="btn primary">Enter Newcastle <span aria-hidden="true">→</span></span>
           </div>
           <div class="world-img"><img src="world-preview.jpg" alt="Screenshot of the 3D portfolio world: a neon car driving on a cyber planet" loading="lazy" /></div>
         </a>

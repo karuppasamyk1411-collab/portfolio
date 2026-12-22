@@ -2,6 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <script>
+      // Private page: visitors are sent back to the portfolio. Open the site once with ?3d=on to let this browser in.
+      (() => {
+        const q = new URLSearchParams(location.search).get('3d');
+        try {
+          if (q === 'on') localStorage.setItem('show3d', '1');
+          if (q === 'off') localStorage.removeItem('show3d');
+          if (localStorage.getItem('show3d') !== '1') location.replace('./');
+        } catch {
+          location.replace('./');
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Long Drive | %VITE_NAME%</title>
     <meta name="description" content="A night drive down an endless neon motorway in a 520d-style saloon, through traffic at speed. By %VITE_NAME%." />

@@ -282,7 +282,7 @@ $('#cert-grid').innerHTML =
 /* ── TryHackMe ── */
 if (tryhackme) {
   $('#thm-actions').innerHTML = `<a class="btn primary" href="${tryhackme.url}" target="_blank" rel="noopener">View my TryHackMe profile ↗</a>
-    <a class="btn ghost" href="world.html?play#thm">Visit the diner in 3D</a>`;
+    <a class="btn ghost" href="world.html?play#thm" data-3d>Visit the diner in 3D</a>`;
   $('#thm-menu').innerHTML = tryhackme.menu
     .map((m) => `<li class="${m.done ? 'done' : 'wip'}"><span>${esc(m.item)}</span><b>${m.done ? '✔' : '◔'} ${esc(m.status)}</b></li>`)
     .join('');
@@ -373,12 +373,6 @@ const WORLDS = [
     alt: 'A character and a guide on a rooftop above a neon city at night',
     note: 'Fan tribute to Mr. Robot',
   },
-  {
-    href: 'space.html',
-    title: 'Space flight',
-    text: 'Fly a ship through a neon solar system with NOVA as your AI copilot. Land on every planet and drive across it, or enter the planets that open this CV.',
-    art: '🚀',
-  },
 ];
 const picker = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'world-picker' }));
 picker.setAttribute('aria-labelledby', 'world-picker-title');
@@ -394,8 +388,8 @@ picker.innerHTML = `<form method="dialog"><button class="picker-close" aria-labe
 picker.addEventListener('click', (e) => {
   if (e.target === picker) picker.close();
 });
-// "3D World" now opens My Earth straight away (Mr. Robot, space and the long drive are reached from there).
-// The chooser stays available for anyone who adds ?choose to the address.
+// "3D World" goes straight into Newcastle, which holds everything: the portfolio squares, the apartment
+// (the Mr. Robot world) and the space station. The chooser below only opens with ?choose in the address.
 document.addEventListener('click', (e) => {
   if (!new URLSearchParams(location.search).has('choose')) return;
   const link = e.target.closest?.('a[href="world.html"]');

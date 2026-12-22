@@ -2,6 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <script>
+      // Private page: visitors are sent back to the portfolio. Open the site once with ?3d=on to let this browser in.
+      (() => {
+        const q = new URLSearchParams(location.search).get('3d');
+        try {
+          if (q === 'on') localStorage.setItem('show3d', '1');
+          if (q === 'off') localStorage.removeItem('show3d');
+          if (localStorage.getItem('show3d') !== '1') location.replace('./');
+        } catch {
+          location.replace('./');
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>3D World | %VITE_NAME%</title>
     <meta name="description" content="Interactive 3D portfolio of %VITE_NAME%, %VITE_ROLE%. Drive through Newcastle upon Tyne to every part of the portfolio." />
@@ -62,7 +76,7 @@
       <nav id="nav" aria-label="Sections"></nav>
     </header>
     <button id="guide" title="Travel to the next section (N)"></button>
-    <div id="hint">WASD drive · Shift boost · Space hop · R home · H apartment · L launch · drag to look</div>
+    <div id="hint">WASD drive or walk · Shift boost · F get out / in · H apartment · L launch · R home · drag to look</div>
 
     <!-- Live SIEM feed -->
     <section id="siem" aria-hidden="true">

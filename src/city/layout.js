@@ -19,6 +19,7 @@ export const SQUARES = {
   thm: { x: 55, z: 80 },
   contact: { x: 165, z: 80 },
   station: { x: -55, z: 175 },
+  carpark: { x: -55, z: 80 },
 };
 
 /** the portfolio's places to drive to; projects stand along the north quayside */

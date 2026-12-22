@@ -529,3 +529,28 @@ body.playing #speedo { display: flex; }
 
 #home-btn { position: fixed; z-index: 6; left: 50%; bottom: 150px; transform: translateX(-50%); padding: 12px 22px; font: 700 14px/1 'JetBrains Mono', monospace; letter-spacing: 0.06em; color: #dff9ff; cursor: pointer; background: rgba(30, 4, 26, 0.92); border: 1px solid #ff2bd6; box-shadow: 0 0 24px rgba(255, 43, 214, 0.5); }
 #home-btn[hidden] { display: none; }
+
+/* the city's sat-nav and sound button */
+#satnav { position: fixed; z-index: 6; top: 76px; left: 50%; transform: translateX(-50%); display: none; min-width: 300px; padding: 8px 12px; background: rgba(4, 12, 24, 0.88); border: 1px solid rgba(0, 229, 255, 0.5); box-shadow: 0 0 20px rgba(0, 229, 255, 0.25); font-family: 'JetBrains Mono', monospace; color: #dff9ff; }
+body.playing #satnav { display: block; }
+#satnav .sn-turn { display: flex; align-items: center; gap: 12px; }
+#sn-icon { font-style: normal; font-size: 34px; line-height: 1; color: #00e5ff; width: 40px; text-align: center; }
+#sn-dist { display: block; font: 700 17px/1.2 'Space Grotesk', sans-serif; }
+#sn-onto { font-size: 12px; color: #9fc6d4; }
+#satnav .sn-to { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 11px; color: #7fa3b0; }
+#sn-dest { flex: 1; background: #071624; color: #dff9ff; border: 1px solid rgba(0, 229, 255, 0.4); font: inherit; padding: 3px 4px; }
+#sn-total { margin-top: 4px; font-size: 11px; color: #7fa3b0; }
+body.playing #guide { display: none !important; }
+#sound-btn { position: fixed; z-index: 6; right: 18px; bottom: 150px; padding: 6px 10px; display: none; background: rgba(4, 10, 22, 0.8); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.45); font: 12px 'JetBrains Mono', monospace; cursor: pointer; }
+body.playing #sound-btn { display: block; }
+@media (max-width: 720px) { #satnav { top: 64px; min-width: 0; width: calc(100% - 24px); } }
+#foot-btn { position: fixed; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 10px 18px; font: 700 13px/1 'JetBrains Mono', monospace; color: #dff9ff; cursor: pointer; background: rgba(4, 18, 30, 0.9); border: 1px solid #39ff88; box-shadow: 0 0 18px rgba(57, 255, 136, 0.35); }
+#foot-btn[hidden] { display: none; }
+/* phones: the sat-nav sits under the header and left of the map; the walk button stays clear of the speedometer */
+@media (max-width: 720px) {
+  #satnav { top: 74px; left: 10px; right: auto; transform: none; width: calc(100% - 140px); min-width: 0; padding: 6px 8px; }
+  #sn-icon { font-size: 24px; width: 28px; }
+  #sn-dist { font-size: 14px; }
+  #sn-onto, #sn-total, #satnav .sn-to { font-size: 10px; }
+  #foot-btn { bottom: 210px; }
+}
