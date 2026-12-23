@@ -100,10 +100,55 @@
       <!-- Stats -->
       <section class="stats reveal" id="stats" aria-label="Highlights"></section>
 
+      <!-- About -->
+      <section class="section" id="about">
+        <div class="section-head reveal">
+          <p class="kicker">01 / About</p>
+          <h2 data-text="ABOUT_TITLE">Defender with an engineer's toolkit</h2>
+        </div>
+        <div class="about-grid">
+          <div class="reveal" id="about-photo"></div>
+          <div class="about-body reveal">
+            <div id="about-text"></div>
+            <dl class="facts" id="facts"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience -->
+      <section class="section" id="experience">
+        <div class="section-head reveal">
+          <p class="kicker">02 / Experience</p>
+          <h2 data-text="EXPERIENCE_TITLE">Where I've worked and studied</h2>
+        </div>
+        <h3 class="tl-group"><span aria-hidden="true">💼</span> Work experience</h3>
+        <ol class="timeline" id="timeline-work"></ol>
+        <h3 class="tl-group"><span aria-hidden="true">🎓</span> Education</h3>
+        <ol class="timeline" id="timeline-edu"></ol>
+      </section>
+
+      <!-- Skills -->
+      <section class="section" id="skills">
+        <div class="section-head reveal">
+          <p class="kicker">03 / Skills</p>
+          <h2 data-text="SKILLS_TITLE">Core skills</h2>
+        </div>
+        <div class="skills" id="skill-grid"></div>
+      </section>
+
+      <!-- Projects -->
+      <section class="section" id="projects">
+        <div class="section-head reveal">
+          <p class="kicker">04 / Projects &amp; research</p>
+          <h2 data-text="PROJECTS_TITLE">Selected work</h2>
+        </div>
+        <div class="projects" id="project-grid"></div>
+      </section>
+
       <!-- Live SOC monitor (3D) + 2D log consoles -->
       <section class="section" id="monitor">
         <div class="section-head reveal">
-          <p class="kicker">Live SOC monitor</p>
+          <p class="kicker">05 / Live SOC monitor</p>
           <h2 data-text="MONITOR_TITLE">A shift on the blue team</h2>
           <p class="section-sub" data-text="MONITOR_SUB">Linux and Windows telemetry streaming into a SIEM, the way I triage it every day. The data is simulated. Click a screen to zoom in.</p>
         </div>
@@ -128,62 +173,29 @@
         </div>
       </section>
 
-      <!-- About -->
-      <section class="section" id="about">
-        <div class="section-head reveal">
-          <p class="kicker">01 / About</p>
-          <h2 data-text="ABOUT_TITLE">Defender with an engineer's toolkit</h2>
-        </div>
-        <div class="about-grid">
-          <div class="reveal" id="about-photo"></div>
-          <div class="about-body reveal">
-            <div id="about-text"></div>
-            <dl class="facts" id="facts"></dl>
-          </div>
-        </div>
-      </section>
-
-      <!-- Experience -->
-      <section class="section" id="experience">
-        <div class="section-head reveal">
-          <p class="kicker">02 / Experience</p>
-          <h2 data-text="EXPERIENCE_TITLE">Where I've worked and studied</h2>
-        </div>
-        <ol class="timeline" id="timeline"></ol>
-      </section>
-
-      <!-- Projects -->
-      <section class="section" id="projects">
-        <div class="section-head reveal">
-          <p class="kicker">03 / Projects &amp; research</p>
-          <h2 data-text="PROJECTS_TITLE">Selected work</h2>
-        </div>
-        <div class="projects" id="project-grid"></div>
-      </section>
-
-      <!-- Skills -->
-      <section class="section" id="skills">
-        <div class="section-head reveal">
-          <p class="kicker">04 / Skills</p>
-          <h2 data-text="SKILLS_TITLE">Technical toolkit</h2>
-        </div>
-        <div class="skills" id="skill-grid"></div>
-      </section>
-
       <!-- Certifications -->
       <section class="section" id="certifications">
         <div class="section-head reveal">
-          <p class="kicker">05 / Certifications</p>
+          <p class="kicker">06 / Certifications</p>
           <h2 data-text="CERTS_TITLE">Certifications &amp; competitions</h2>
         </div>
-        <div class="certs" id="cert-grid"></div>
+        <div class="cert-split">
+          <div class="cert-col">
+            <h3 class="tl-group"><span aria-hidden="true">🏅</span> Certifications</h3>
+            <div class="certs" id="cert-grid"></div>
+          </div>
+          <div class="cert-col">
+            <h3 class="tl-group"><span aria-hidden="true">🏆</span> Competitions</h3>
+            <div class="certs" id="ctf-grid"></div>
+          </div>
+        </div>
       </section>
 
       <!-- TryHackMe -->
       <section class="section" id="tryhackme">
         <div class="thm-card reveal">
           <div class="thm-text">
-            <p class="kicker">Hands-on practice</p>
+            <p class="kicker">07 / TryHackMe</p>
             <h2>Learning in public on <span class="thm-name">TryHackMe</span></h2>
             <p data-text="THM_TEXT">I train like a SOC analyst every week on TryHackMe: SIEM investigations, incident response, malware analysis and blue-team labs that mirror real alerts.</p>
             <div class="thm-actions" id="thm-actions"></div>
@@ -212,21 +224,7 @@
       <!-- Contact -->
       <section class="section contact" id="contact">
         <div class="contact-card reveal">
-          <div class="swarm-wrap">
-            <canvas id="swarm" aria-label="Particles that morph between a shield, a padlock, a fingerprint and my initials while attacks are blocked"></canvas>
-            <div class="globe-card swarm-card">
-              <span class="live"></span>
-              <div>
-                <small>Threats blocked</small>
-                <b id="blocked-count">0</b>
-              </div>
-              <div class="last">
-                <small>Status</small>
-                <span id="last-target">Perimeter defended</span>
-              </div>
-            </div>
-          </div>
-          <p class="kicker">06 / Contact</p>
+          <p class="kicker">08 / Contact</p>
           <h2 data-text="CONTACT_TITLE">Let's work together</h2>
           <div id="contact-text"></div>
           <div class="contact-actions" id="contact-actions"></div>

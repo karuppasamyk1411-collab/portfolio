@@ -760,3 +760,45 @@ main { max-width: calc(var(--max) + 48px); margin: 0 auto; padding: 0 24px; }
 
 /* the 3D worlds are only shown in a browser that opened the site with ?3d=on */
 html:not(.show-3d) [data-3d] { display: none !important; }
+
+/* experience and education shown as two groups */
+.tl-group { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 22px; padding: 10px 18px 10px 14px; font: 700 18px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text, #f2f4f7); background: linear-gradient(90deg, rgba(31, 139, 255, 0.22), rgba(31, 139, 255, 0.04)); border-left: 4px solid var(--accent); box-shadow: 0 0 22px rgba(31, 139, 255, 0.18); }
+.tl-group span { font-size: 20px; letter-spacing: 0; }
+.tl-group + .timeline { margin-bottom: 36px; }
+
+/* skills as compact rows: category on the left, all its skills on the right */
+.skill-rows { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 22px; }
+.sr-row { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.sr-row:last-child { border-bottom: 0; }
+.sr-row h3 { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 16px; color: var(--text, #f2f4f7); }
+.sr-row .sdot { background: var(--c, var(--accent)); }
+.sr-row .chips span { border-color: var(--c, var(--accent)); }
+:root[data-theme='root'] .skill-rows { border-radius: 0; }
+@media (max-width: 640px) { .sr-row { grid-template-columns: 1fr; gap: 8px; } }
+
+/* certifications on the left, competitions on the right */
+.cert-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.cert-split .certs { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.cert-col #ctf-grid { grid-template-columns: 1fr; }
+@media (max-width: 860px) { .cert-split { grid-template-columns: 1fr; } }
+
+/* contact cards: 4 in a row, 2×2 on tablets, stacked on phones; nothing cut off */
+.contact-links { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; }
+.contact-links li { position: relative; min-width: 0; }
+.contact-links a { height: 100%; gap: 6px; padding-right: 16px; }
+.contact-links .cl-label { display: flex; align-items: center; gap: 8px; }
+.contact-links .cl-label i { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); letter-spacing: 0; text-transform: none; }
+.contact-links .cl-value { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.contact-links li.is-email a { padding-bottom: 46px; }
+.cl-copy { position: absolute; left: 16px; bottom: 12px; font: 600 12px var(--mono); padding: 5px 10px; color: var(--text, #f2f4f7); background: transparent; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.cl-copy:hover { border-color: var(--accent); color: var(--accent); }
+:root[data-theme='root'] .cl-copy, :root[data-theme='root'] .contact-links .cl-label i { border-radius: 0; }
+@media (max-width: 900px) { .contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .contact-links { grid-template-columns: 1fr; } }
+
+/* real brand logos on the contact cards */
+.contact-links .cl-label i.cl-logo { width: 30px; height: 30px; border-radius: 8px; background: #fff; color: #111; }
+.contact-links .cl-label i.cl-logo svg { width: 20px; height: 20px; display: block; }
+.contact-links .cl-label { font-size: 12.5px; }
+.contact-links .cl-label i.cl-logo { width: 34px; height: 34px; }
+.contact-links .cl-label i.cl-logo svg { width: 24px; height: 24px; }

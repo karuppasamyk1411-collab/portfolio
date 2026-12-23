@@ -2,12 +2,14 @@ import './style.css';
 import { profile, about, highlights, skills, experience, education, certifications, projects, ctf, contactMessage, tryhackme, soc, text, caseStudyHtml } from '../data.js';
 
 // headings & blurbs tagged with data-text="KEY" come from VITE_TEXT_<KEY> in .env
+// headings and short texts from .env; codes such as &amp; are turned back into the characters they stand for
+const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 document.querySelectorAll('[data-text]').forEach((el) => {
   const v = text(el.dataset.text);
-  if (v) el.textContent = v;
+  if (v) el.textContent = decode(v);
 });
-import { createParticleHero } from './particles.js';
 import { createCrt } from './crt.js';
+import { brandLogo } from './logos.js';
 import { createSocDesk } from './socDesk.js';
 import { initWorldTour } from './tour.js';
 
@@ -18,12 +20,13 @@ const linkBy = (label) => profile.links.find((l) => l.label === label);
 
 /* ── nav ── */
 const SECTIONS = [
-  ['monitor', 'Live SOC'],
   ['about', 'About'],
   ['experience', 'Experience'],
-  ['projects', 'Projects'],
   ['skills', 'Skills'],
+  ['projects', 'Projects'],
+  ['monitor', 'Live SOC'],
   ['certifications', 'Certifications'],
+  ['tryhackme', 'TryHackMe'],
   ['contact', 'Contact'],
 ];
 $('#logo-name').textContent = profile.name.split(' ')[0];
@@ -144,23 +147,6 @@ const crtScript = [
 ];
 createCrt($('#crt'), { prompt: `root@${initials.toLowerCase()}:~# `, script: crtScript });
 
-/* ── contact: the particle swarm as the closing visual ── */
-let blocked = 0;
-createParticleHero($('#swarm'), {
-  initials,
-  onBlocked() {
-    blocked++;
-    $('#blocked-count').textContent = blocked.toLocaleString();
-  },
-  onShape(label) {
-    const el = $('#last-target');
-    el.classList.remove('swap');
-    void el.offsetWidth; // restart the little swap animation
-    el.textContent = label;
-    el.classList.add('swap');
-  },
-});
-
 /* ── live SOC monitor: 3D desk + 2D consoles fed by the same stream ── */
 $('#linux-title').textContent = `root@${soc.host}: ~ — tail -F /var/log/auth.log /var/log/syslog`;
 const linuxLog = $('#linux-log');
@@ -217,14 +203,16 @@ $('#facts').innerHTML = [
 
 /* ── experience timeline ── */
 const item = (e, type) => `<li class="reveal">
-  <div class="tl-meta"><span class="tl-type ${type}">${type === 'work' ? 'Work' : 'Education'}</span><span class="tl-period">${esc(e.period)}</span></div>
+  <div class="tl-meta"><span class="tl-type ${type}">${type === 'work' ? 'Work' : 'Education'}</span>${e.period ? `<span class="tl-period">${esc(e.period)}</span>` : ''}</div>
   <div class="tl-body">
     <h3>${esc(e.role)}</h3>
     <p class="tl-org">${esc(e.company)}${e.location ? ` · ${esc(e.location)}` : ''}</p>
     ${e.points?.length ? `<ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
   </div>
 </li>`;
-$('#timeline').innerHTML = [...experience.map((e) => item(e, 'work')), ...education.map((e) => item(e, 'edu'))].join('');
+// two groups: work first, then education (newest first in each)
+$('#timeline-work').innerHTML = experience.map((e) => item(e, 'work')).join('');
+$('#timeline-edu').innerHTML = education.map((e) => item(e, 'edu')).join('');
 
 /* ── projects ── */
 $('#project-grid').innerHTML = projects
@@ -251,11 +239,13 @@ $('#project-grid').innerHTML = projects
   .join('');
 
 /* ── skills ── */
+// compact rows: every category on one line with all its skills, no clicking needed
+$('#skill-grid').className = 'skill-rows reveal';
 $('#skill-grid').innerHTML = skills
   .map(
-    (s) => `<div class="skill reveal" style="--c:${s.color}">
+    (s) => `<div class="sr-row" style="--c:${s.color}">
       <h3><span class="sdot"></span>${esc(s.category)}</h3>
-      <div class="chips">${s.items.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="chips">${s.items.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
     </div>`,
   )
   .join('');
@@ -270,14 +260,16 @@ $('#cert-grid').innerHTML =
         ${c.note ? `<small>${esc(c.note)}</small>` : ''}
       </div>`,
     )
-    .join('') +
-  (ctf.title
-    ? `<div class="cert ctf reveal">
-        <span class="cert-group">Competition</span>
-        <p>${esc(ctf.title)}</p>
-        ${ctf.text ? `<small>${esc(ctf.text)}</small>` : ''}
-      </div>`
-    : '');
+    .join('');
+// competitions sit in their own column on the right
+$('#ctf-grid').innerHTML = ctf.title
+  ? `<div class="cert ctf reveal">
+      <span class="cert-group">Competition</span>
+      <p>${esc(ctf.title)}</p>
+      ${ctf.text ? `<small>${esc(ctf.text)}</small>` : ''}
+    </div>`
+  : '<p class="muted">More to come.</p>';
+if (!ctf.title) $('#ctf-grid').closest('.cert-col').hidden = true;
 
 /* ── TryHackMe ── */
 if (tryhackme) {
@@ -301,9 +293,31 @@ $('#contact-actions').innerHTML = [
 ]
   .filter(Boolean)
   .join('');
+// one tidy row of contact cards; the email card gets a Copy button and shows the address in full
 $('#contact-links').innerHTML = profile.links
-  .map((l) => `<li><a href="${l.url}"${ext(l.url)}><span>${esc(l.label)}</span><span>${esc(l.text ?? l.url)}</span></a></li>`)
+  .map((l) => {
+    const value = l.text ?? l.url;
+    const isEmail = l.url.startsWith('mailto:');
+    return `<li${isEmail ? ' class="is-email"' : ''}>
+      <a href="${l.url}"${ext(l.url)}>
+        <span class="cl-label"><i class="cl-logo">${brandLogo(l.label) || '↗'}</i>${esc(l.label)}</span>
+        <span class="cl-value">${esc(value)}</span>
+      </a>
+      ${isEmail ? `<button type="button" class="cl-copy" data-copy="${esc(l.url.replace(/^mailto:/, ''))}">Copy</button>` : ''}
+    </li>`;
+  })
   .join('');
+document.querySelectorAll('.cl-copy').forEach((btn) => {
+  btn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      btn.textContent = 'Copied ✓';
+    } catch {
+      btn.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => (btn.textContent = 'Copy'), 1800);
+  };
+});
 $('#footer-text').textContent = `© ${new Date().getFullYear()} ${profile.name} · Built with Three.js`;
 
 /* ── 3D tilt on cards ── */
