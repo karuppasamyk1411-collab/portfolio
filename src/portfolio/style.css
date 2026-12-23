@@ -802,3 +802,18 @@ html:not(.show-3d) [data-3d] { display: none !important; }
 .contact-links .cl-label { font-size: 12.5px; }
 .contact-links .cl-label i.cl-logo { width: 34px; height: 34px; }
 .contact-links .cl-label i.cl-logo svg { width: 24px; height: 24px; }
+
+/* certificate previews + viewer */
+.cert-previews { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.cert-thumb { flex: 1 1 120px; max-width: 220px; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; cursor: zoom-in; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.cert-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 1.41; object-fit: cover; object-position: top; }
+.cert-thumb:hover, .cert-thumb:focus-visible { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.cert-viewer { padding: 0; border: 0; background: transparent; max-width: min(1100px, 94vw); max-height: 92vh; }
+.cert-viewer::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(3px); }
+.cert-viewer figure { margin: 0; }
+.cert-viewer img { display: block; max-width: 100%; max-height: calc(92vh - 56px); margin: 0 auto; border-radius: 8px; background: #fff; }
+.cert-viewer figcaption { display: flex; align-items: center; gap: 14px; padding: 12px 4px 0; color: #f2f4f7; font: 500 14px var(--mono); }
+.cert-viewer figcaption span { flex: 1; }
+.cert-viewer a { color: var(--accent); text-decoration: none; }
+.cv-close { background: transparent; color: #f2f4f7; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+:root[data-theme='root'] .cert-thumb, :root[data-theme='root'] .cert-viewer img, :root[data-theme='root'] .cv-close { border-radius: 0; }

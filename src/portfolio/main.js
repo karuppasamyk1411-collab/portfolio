@@ -258,9 +258,34 @@ $('#cert-grid').innerHTML =
         <span class="cert-group">${esc(c.group)}</span>
         <p>${esc(c.name)}</p>
         ${c.note ? `<small>${esc(c.note)}</small>` : ''}
+        ${(c.previews ?? []).length ? `<div class="cert-previews">${c.previews
+          .map((pv) => `<button type="button" class="cert-thumb" data-full="${esc(pv.src)}.jpg" data-title="${esc(pv.title ?? c.name)}" data-verify="${esc(c.verify ?? '')}" aria-label="View certificate: ${esc(pv.title ?? c.name)}">
+              <img src="${esc(pv.src)}-thumb.jpg" alt="" loading="lazy" decoding="async" onerror="this.closest('.cert-thumb').remove()" />
+            </button>`)
+          .join('')}</div>` : ''}
       </div>`,
     )
     .join('');
+
+// certificate viewer: click a preview to see the full certificate over the page
+{
+  const box = document.createElement('dialog');
+  box.className = 'cert-viewer';
+  box.innerHTML = `<figure><img alt="" /><figcaption><span></span><a target="_blank" rel="noopener">Verify ↗</a><button type="button" class="cv-close" aria-label="Close">✕</button></figcaption></figure>`;
+  document.body.append(box);
+  const img = box.querySelector('img'), cap = box.querySelector('figcaption span'), link = box.querySelector('a');
+  $('#cert-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.cert-thumb');
+    if (!b) return;
+    img.src = b.dataset.full;
+    img.alt = `Certificate: ${b.dataset.title}`;
+    cap.textContent = b.dataset.title;
+    link.hidden = !b.dataset.verify;
+    if (b.dataset.verify) link.href = b.dataset.verify;
+    box.showModal();
+  });
+  box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.cv-close')) box.close(); });
+}
 // competitions sit in their own column on the right
 $('#ctf-grid').innerHTML = ctf.title
   ? `<div class="cert ctf reveal">
