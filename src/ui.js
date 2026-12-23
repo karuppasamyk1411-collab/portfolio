@@ -188,7 +188,7 @@ export function initUI({ onStart, onTeleport, onReset, onDismiss }) {
     { out: 'sshd[2231]: Failed password for root from 185.220.101.47', cls: 'warn' },
     { out: '[ALERT] T1110 brute force: 41 attempts / 60s', cls: 'alert', wait: 380 },
     { out: '[BLOCK] 185.220.101.47 → deny list. threat contained.', cls: 'ok' },
-    { cmd: './explore --world=planet --mode=defend', wait: 200 },
+    { cmd: './explore --city=newcastle-upon-tyne --mode=defend', wait: 200 },
   ];
   const boot = $('#boot');
   let bootCancelled = false;
