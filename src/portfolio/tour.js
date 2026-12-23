@@ -11,6 +11,8 @@ const markSeen = () => {
 export function initWorldTour({ title, body, cta, later } = {}) {
   const force = new URLSearchParams(location.search).has('tour');
   if (!force && seen()) return;
+  // the 3D world is private: only browsers unlocked with ?3d=on are told about it
+  if (!document.documentElement.classList.contains('show-3d')) return;
 
   const navBtn = document.querySelector('.nav-cta .btn');
   const menuBtn = document.querySelector('#menu-toggle');
@@ -37,7 +39,7 @@ export function initWorldTour({ title, body, cta, later } = {}) {
     </div>`;
   tip.querySelector('#tour-title').textContent = title || 'Prefer to explore in 3D?';
   tip.querySelector('#tour-text').textContent =
-    body || 'Drive a neon rover around a tiny planet where every landmark opens part of my CV.';
+    body || 'Drive my car round Newcastle upon Tyne, where every square opens part of my CV.';
   tip.querySelector('.btn.primary').textContent = cta || 'Launch 3D world →';
   tip.querySelector('.tour-later').textContent = later || 'Maybe later';
 

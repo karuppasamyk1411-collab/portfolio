@@ -123,7 +123,7 @@ const initials = profile.name
 const emailLink = linkBy('Email');
 const crtScript = [
   { cmd: 'whoami' },
-  { out: profile.name.toLowerCase(), kind: 'bright' },
+  { out: profile.fullName, kind: 'bright' }, // the full name, spelled out
   { out: profile.role.toLowerCase(), kind: 'dim', pause: 0.6 },
   { cmd: 'cat focus.txt' },
   { out: (text('FOCUS') || profile.tagline).toLowerCase(), pause: 0.7 },

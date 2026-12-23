@@ -34,6 +34,7 @@ export const profile = {
   name: env('NAME', 'Your Name'),
   shortName: env('SHORT_NAME', env('NAME', 'YOU').split(' ')[0].toUpperCase()),
   nickname: env('NICKNAME', env('NAME', 'You').split(' ')[0]),
+  fullName: env('FULL_NAME', env('NAME', 'Your Name')), // written out in full where there's room, such as the hero monitor
   role: env('ROLE'),
   tagline: env('TAGLINE'),
   location: env('LOCATION'),

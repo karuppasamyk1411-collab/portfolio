@@ -32,7 +32,7 @@ export function createCrt(canvas, { prompt = 'root@kk:~# ', script = [] } = {}) 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0.6, 9.2);
+  camera.position.set(0, 0.6, 7.0);
 
   const hemi = new THREE.HemisphereLight('#ffffff', '#222222', 1.2);
   const key = new THREE.DirectionalLight('#ffffff', 1.6);
@@ -327,7 +327,7 @@ export function createCrt(canvas, { prompt = 'root@kk:~# ', script = [] } = {}) 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the whole computer in frame on tall/narrow layouts
-    camera.position.z = camera.aspect < 1 ? 9.2 / camera.aspect ** 0.6 : 9.2;
+    camera.position.z = camera.aspect < 1 ? 7.6 / camera.aspect ** 0.6 : 7.0; // close in, so the screen is easy to read
     camera.lookAt(0, -0.1, 0);
     camera.updateProjectionMatrix();
   }
