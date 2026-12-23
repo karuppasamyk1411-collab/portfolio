@@ -494,7 +494,7 @@ body.playing #hint.fade { opacity: 0; }
 :root[data-theme='root'] #nav button.active { background: #1f8bff; color: #000; }
 :root[data-theme='root'] #nav button.active .num { color: #000; }
 :root[data-theme='root'] #panel h2,
-:root[data-theme='root'] #nav button { font-family: var(--mono); text-transform: lowercase; }
+:root[data-theme='root'] #nav button { font-family: var(--mono); }
 :root[data-theme='root'] .brand strong { text-shadow: 0 0 12px #1f8bff; }
 :root[data-theme='root'] #panel::before { background: linear-gradient(90deg, #1f8bff, #ffffff); }
 :root[data-theme='root'] .glitch::after { color: #ffffff; }
