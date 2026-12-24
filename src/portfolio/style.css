@@ -817,3 +817,6 @@ html:not(.show-3d) [data-3d] { display: none !important; }
 .cert-viewer a { color: var(--accent); text-decoration: none; }
 .cv-close { background: transparent; color: #f2f4f7; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 :root[data-theme='root'] .cert-thumb, :root[data-theme='root'] .cert-viewer img, :root[data-theme='root'] .cv-close { border-radius: 0; }
+/* an open case study makes the card very tall, and the 3D lift on the title then shifts it up over the label: turn the 3D off while open */
+.project:has(.case[open]) { perspective: none; }
+.project:has(.case[open]) h3 { transform: none; }
